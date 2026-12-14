@@ -1,0 +1,55 @@
+{
+  "name": "controller",
+  "size": [
+    65.5,
+    90.9,
+    3.4000000953674316
+  ],
+  "parts": [
+    {
+      "slot": 1,
+      "colour": "#00897b",
+      "stl": "controller_slot1_00897b.stl",
+      "height": 2.5999999046325684,
+      "watertight": true
+    },
+    {
+      "slot": 2,
+      "colour": "#37474f",
+      "stl": "controller_slot2_37474f.stl",
+      "height": 2.799999952316284,
+      "watertight": true
+    },
+    {
+      "slot": 3,
+      "colour": "#fafafa",
+      "stl": "controller_slot3_fafafa.stl",
+      "height": 3.4000000953674316,
+      "watertight": true
+    },
+    {
+      "slot": 4,
+      "colour": "#e53935",
+      "stl": "controller_slot4_e53935.stl",
+      "height": 3.200000047683716,
+      "watertight": true
+    }
+  ],
+  "kind": "pixel",
+  "source": "controller_11x16.png",
+  "grid": [
+    11,
+    16
+  ],
+  "cell_mm": [
+    5.954545454545454,
+    5.68125
+  ],
+  "background": "#00897b",
+  "slots": {
+    "#00897b": 1,
+    "#37474f": 2,
+    "#fafafa": 3,
+    "#e53935": 4
+  }
+}
