@@ -1,4 +1,4 @@
-# card-case-tiles
+# custom_card_boxes
 
 **Put any graphic on any 3D-printed card case.** Turn a picture or pixel art into a thin multi-colour tile that
 prints flat with no supports and glues onto the lid and base. The case is never modified, so the cards still fit
@@ -56,8 +56,8 @@ bottom and top-down previews, and an 8-second turntable video in `examples/outpu
 ## Quick start
 
 ```bash
-git clone https://github.com/chriskuchar/card-case-tiles.git
-cd card-case-tiles
+git clone https://github.com/chriskuchar/custom_card_boxes.git
+cd custom_card_boxes
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 
