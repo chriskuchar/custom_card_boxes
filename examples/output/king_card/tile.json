@@ -1,0 +1,26 @@
+{
+  "name": "king_card",
+  "size": [
+    65.5,
+    90.9,
+    1.7999999523162842
+  ],
+  "parts": [
+    {
+      "slot": 2,
+      "colour": "#b71c1c",
+      "stl": "king_card_slot2_b71c1c.stl",
+      "height": 1.0,
+      "watertight": true
+    },
+    {
+      "slot": 3,
+      "colour": "#f5f5f5",
+      "stl": "king_card_slot3_f5f5f5.stl",
+      "height": 1.7999999523162842,
+      "watertight": true
+    }
+  ],
+  "kind": "stencil",
+  "source": "king_card_stencil.jpg"
+}

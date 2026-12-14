@@ -1,0 +1,26 @@
+{
+  "name": "action_figure",
+  "size": [
+    65.50019999980039,
+    90.90020152559944,
+    1.7999999523162842
+  ],
+  "parts": [
+    {
+      "slot": 2,
+      "colour": "#263238",
+      "stl": "action_figure_slot2_263238.stl",
+      "height": 1.0,
+      "watertight": true
+    },
+    {
+      "slot": 3,
+      "colour": "#ffd600",
+      "stl": "action_figure_slot3_ffd600.stl",
+      "height": 1.7999999523162842,
+      "watertight": true
+    }
+  ],
+  "kind": "stencil",
+  "source": "action_figure_stencil.jpg"
+}

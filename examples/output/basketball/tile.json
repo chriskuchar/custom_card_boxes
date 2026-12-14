@@ -1,0 +1,26 @@
+{
+  "name": "basketball",
+  "size": [
+    65.5,
+    90.9,
+    1.7999999523162842
+  ],
+  "parts": [
+    {
+      "slot": 2,
+      "colour": "#1a1a1a",
+      "stl": "basketball_slot2_1a1a1a.stl",
+      "height": 1.0,
+      "watertight": true
+    },
+    {
+      "slot": 3,
+      "colour": "#ff8f00",
+      "stl": "basketball_slot3_ff8f00.stl",
+      "height": 1.7999999523162842,
+      "watertight": true
+    }
+  ],
+  "kind": "stencil",
+  "source": "basketball_player_stencil.jpg"
+}

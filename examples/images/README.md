@@ -1,0 +1,18 @@
+# Example artwork (CC0, public domain)
+
+Everything in this folder was made for this project, is not based on any existing character, brand or
+logo, and is dedicated to the public domain under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Use it for anything.
+
+| File | Subject | Made with |
+|---|---|---|
+| `action_figure_stencil.jpg` | an original jointed toy action figure on a stand | AI image generation, black/white stencil prompt |
+| `basketball_player_stencil.jpg` | a generic player dunking (no team, no number) | AI image generation |
+| `gsp_dog_stencil.jpg` | a German Shorthaired Pointer on point in tall grass | AI image generation |
+| `king_card_stencil.jpg` | a double-ended king court card | AI image generation |
+| `controller_11x16.png` | a generic game controller, 11 x 16 pixels, 4 colours | drawn in code by `../make_example_images.py` |
+| `play_overlay.png` | "PLAY" lettering overlay at panel proportions | drawn in code by `../make_example_images.py` |
+
+The prompt used for every stencil asked for flat solid white shapes on a black background, no grey, no
+gradients, no hairline details, a thin rounded-rectangle frame, and no text or logos (the king's corner "K"
+and heart are standard playing-card indices).

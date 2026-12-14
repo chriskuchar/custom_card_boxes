@@ -1,0 +1,200 @@
+"""cardtile: decorative tiles for card cases.
+
+  python -m cardtile case     -o out/case --cards poker --deck 20
+  python -m cardtile stencil  art.png  --panel out/case/case.json -o out/fox_tile
+  python -m cardtile pixel    pixels.png --panel out/case/case.json -o out/pixel_tile
+  python -m cardtile project  --case out/case --lid-tile out/fox_tile --base-tile out/fox_tile -o fox_case.3mf
+  python -m cardtile render   --case out/case --lid-tile out/fox_tile -o out/fox_preview --video
+
+Panel size for stencil/pixel: --panel case.json | --size 65x90 --radius 1 | --from-stl lid.stl --face bottom
+"""
+import argparse
+import json
+import os
+import sys
+
+from . import case as case_mod
+from . import pixel as pixel_mod
+from . import project as project_mod
+from . import render as render_mod
+from . import stencil as stencil_mod
+from .geometry import panel_from_stl, rounded_rect
+from .tile import normalise_hex, parse_slot_overrides, write_tile
+
+
+def add_panel_args(p):
+    g = p.add_argument_group("panel (pick one)")
+    g.add_argument("--panel", help="case.json written by the 'case' command")
+    g.add_argument("--size", help="panel size in mm, e.g. 92x61")
+    g.add_argument("--radius", type=float, default=1.0, help="corner radius for --size (mm)")
+    g.add_argument("--from-stl", help="find the largest flat face of this STL (any case lid or base)")
+    g.add_argument("--face", choices=["bottom", "top"], default="bottom",
+                   help="which side of --from-stl is decorated (bottom = the face on the build plate)")
+    g.add_argument("--stl-margin", type=float, default=2.0, help="shrink the face found in --from-stl by this (mm)")
+    g.add_argument("--rotate-panel", action="store_true", help="swap panel width and height (portrait <-> landscape)")
+
+
+def get_panel(a):
+    if a.panel:
+        with open(a.panel) as f:
+            info = json.load(f)["panel"]
+        w, h, r = info["width"], info["height"], info["radius"]
+    elif a.size:
+        w, h = (float(v) for v in a.size.lower().split("x"))
+        r = a.radius
+    elif a.from_stl:
+        panel = panel_from_stl(a.from_stl, a.face, a.stl_margin)
+        if a.rotate_panel:
+            from shapely import affinity
+            panel = affinity.rotate(panel, 90, origin=(0, 0))
+            minx, miny, _, _ = panel.bounds
+            panel = affinity.translate(panel, -minx, -miny)
+        return panel
+    else:
+        sys.exit("give the tile size with --panel, --size or --from-stl")
+    if a.rotate_panel:
+        w, h = h, w
+    return rounded_rect(w, h, r)
+
+
+def cmd_case(a):
+    w, l = case_mod.CARD_SIZES[a.cards] if a.cards else (a.card_w, a.card_l)
+    p = case_mod.CaseParams(card_w=w, card_l=l, deck_t=a.deck, clearance=a.clearance, fit=a.fit,
+                            wall=a.wall, lid_h=a.lid_h, lip_h=a.lip_h, radius=a.corner)
+    case_mod.write(p, a.out)
+
+
+def cmd_stencil(a):
+    panel = get_panel(a)
+    plate, raised, _ = stencil_mod.build(a.image, panel, plate_t=a.plate_t, art_h=a.art_h, margin=a.margin,
+                                         mode=a.mode, threshold=a.threshold, invert=a.invert, rotate=a.rotate,
+                                         thicken=a.thicken)
+    write_tile(a.out, a.name, [(a.plate_slot, normalise_hex(a.plate_colour), plate),
+                               (a.art_slot, normalise_hex(a.art_colour), raised)], panel,
+               {"kind": "stencil", "source": os.path.basename(a.image)})
+
+
+def cmd_pixel(a):
+    panel = get_panel(a)
+    heights = {normalise_hex(k): float(v) for k, v in (h.split("=") for h in (a.height or []))}
+    parts, info = pixel_mod.build(
+        a.image, panel, plate_t=a.plate_t, slot_overrides=parse_slot_overrides(a.slot), heights=heights,
+        default_height=a.default_height, texture_levels=tuple(float(v) for v in a.texture_levels.split(",")),
+        texture=not a.no_texture, seed=a.seed, max_colours=a.max_colours, overlay=a.overlay,
+        overlay_colour=normalise_hex(a.overlay_colour), overlay_height=a.overlay_height)
+    write_tile(a.out, a.name, parts, panel, {"kind": "pixel", "source": os.path.basename(a.image), **info})
+
+
+def cmd_project(a):
+    import trimesh
+    objects = []
+    if a.case:
+        for part in ("lid", "base"):
+            objects.append((part, [(part, trimesh.load(os.path.join(a.case, f"{part}.stl")), a.case_slot)]))
+    for label, tile_dir in (("lid_tile", a.lid_tile), ("base_tile", a.base_tile)):
+        if tile_dir:
+            objects.append(project_mod.tile_parts(tile_dir, label))
+    for i, tile_dir in enumerate(a.tile or []):
+        objects.append(project_mod.tile_parts(tile_dir, f"tile_{i + 1}"))
+    project_mod.build(a.out, objects, bed=a.bed)
+
+
+def cmd_render(a):
+    if a.case:
+        parts = render_mod.assemble_case(a.case, a.lid_tile, a.base_tile, normalise_hex(a.case_colour))
+    elif a.tile:
+        parts = render_mod.load_tile(a.tile)
+    else:
+        sys.exit("give --case (with optional --lid-tile/--base-tile) or --tile")
+    for path in render_mod.stills(parts, a.out):
+        print("wrote", path)
+    if a.video:
+        render_mod.turntable(parts, a.out + ".mp4", frames=a.frames)
+        print("wrote", a.out + ".mp4")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="cardtile", description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    c = sub.add_parser("case", help="generate a two-piece card case (base + slide-on lid)")
+    c.add_argument("-o", "--out", required=True)
+    c.add_argument("--cards", choices=sorted(case_mod.CARD_SIZES), help="preset card size")
+    c.add_argument("--card-w", type=float, default=63.5)
+    c.add_argument("--card-l", type=float, default=88.9)
+    c.add_argument("--deck", type=float, default=20.0, help="height of the card stack (mm)")
+    c.add_argument("--clearance", type=float, default=0.8)
+    c.add_argument("--fit", type=float, default=0.2, help="lid-to-lip gap; raise to 0.3 if the lid is too tight")
+    c.add_argument("--wall", type=float, default=3.2)
+    c.add_argument("--lid-h", type=float, default=14.0)
+    c.add_argument("--lip-h", type=float, default=10.0)
+    c.add_argument("--corner", type=float, default=4.0)
+    c.set_defaults(fn=cmd_case)
+
+    s = sub.add_parser("stencil", help="black/white graphic -> raised two-colour tile")
+    s.add_argument("image")
+    s.add_argument("-o", "--out", required=True)
+    s.add_argument("--name", default="tile")
+    add_panel_args(s)
+    s.add_argument("--plate-colour", default="#1a1a1a")
+    s.add_argument("--art-colour", default="#f5f5f5")
+    s.add_argument("--plate-slot", type=int, default=2)
+    s.add_argument("--art-slot", type=int, default=3)
+    s.add_argument("--plate-t", type=float, default=1.0)
+    s.add_argument("--art-h", type=float, default=0.8, help="how far the art stands above the plate")
+    s.add_argument("--margin", type=float, default=0.6, help="space between art and tile edge (mm)")
+    s.add_argument("--mode", choices=["contain", "stretch"], default="contain")
+    s.add_argument("--threshold", type=int, default=128)
+    s.add_argument("--invert", action="store_true", help="raise the dark parts instead of the light parts")
+    s.add_argument("--rotate", type=int, default=0, choices=[0, 90, 180, 270])
+    s.add_argument("--thicken", type=float, default=0.0,
+                   help="widen white lines by this many mm (0.2-0.3 helps thin details print)")
+    s.set_defaults(fn=cmd_stencil)
+
+    x = sub.add_parser("pixel", help="pixel art -> multi-height block tile (up to 4 colours)")
+    x.add_argument("image", help="small PNG, one pixel per block (e.g. 11 x 16)")
+    x.add_argument("-o", "--out", required=True)
+    x.add_argument("--name", default="tile")
+    add_panel_args(x)
+    x.add_argument("--slot", action="append", help='pin a colour to an AMS slot, e.g. --slot "#3fa34d=1"')
+    x.add_argument("--height", action="append", help='block height for a colour, e.g. --height "#d32f2f=2.0"')
+    x.add_argument("--default-height", type=float, default=1.4, help="height of non-background colours")
+    x.add_argument("--texture-levels", default="0.6,1.2,1.8", help="random heights for the background colour")
+    x.add_argument("--no-texture", action="store_true", help="flat background instead of random heights")
+    x.add_argument("--seed", type=int, default=7)
+    x.add_argument("--plate-t", type=float, default=0.8)
+    x.add_argument("--max-colours", type=int, help="reduce the image to this many colours first")
+    x.add_argument("--overlay", help="optional full-panel B/W image (white = raised), e.g. lettering")
+    x.add_argument("--overlay-colour", default="#ffffff")
+    x.add_argument("--overlay-height", type=float, default=2.6)
+    x.set_defaults(fn=cmd_pixel)
+
+    j = sub.add_parser("project", help="lay case + tiles out on one plate as a slot-mapped 3MF")
+    j.add_argument("-o", "--out", required=True)
+    j.add_argument("--case", help="folder written by the 'case' command")
+    j.add_argument("--case-slot", type=int, default=4)
+    j.add_argument("--lid-tile")
+    j.add_argument("--base-tile")
+    j.add_argument("--tile", action="append", help="extra tile folders")
+    j.add_argument("--bed", type=float, default=256.0)
+    j.set_defaults(fn=cmd_project)
+
+    r = sub.add_parser("render", help="preview stills (and an MP4 with --video)")
+    r.add_argument("-o", "--out", required=True, help="output prefix, e.g. out/preview")
+    r.add_argument("--case")
+    r.add_argument("--lid-tile")
+    r.add_argument("--base-tile")
+    r.add_argument("--tile", help="render a tile on its own")
+    r.add_argument("--case-colour", default="#9e9e9e")
+    r.add_argument("--video", action="store_true")
+    r.add_argument("--frames", type=int, default=240)
+    r.set_defaults(fn=cmd_render)
+
+    a = ap.parse_args(argv)
+    if getattr(a, "out", None) and a.cmd in ("render",):
+        os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    a.fn(a)
+
+
+if __name__ == "__main__":
+    main()
