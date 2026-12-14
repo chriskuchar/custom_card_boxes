@@ -119,10 +119,46 @@ def load_tile(tile_dir):
     return [(trimesh.load(os.path.join(tile_dir, p["stl"])), rgb(p["colour"])) for p in info["parts"]]
 
 
+def _turn_over(m, y=0.0, z=0.0):
+    """Rotate 180 degrees about X, then shift by (0, y, z)."""
+    T = np.diag([1.0, -1.0, -1.0, 1.0])
+    T[1, 3], T[2, 3] = y, z
+    m = m.copy()
+    m.apply_transform(T)
+    return m
+
+
+def assemble_clip_box(case_dir, info, lid_tile, base_tile, col):
+    """Closed hinged box: the face-down lid is turned over onto the base; tiles sit on the outside faces."""
+    base = trimesh.load(os.path.join(case_dir, info["parts"]["base"]))
+    lid = trimesh.load(os.path.join(case_dir, info["parts"]["lid"]))
+    pw, pl = info["panel"]["width"], info["panel"]["height"]
+    px, py = info["lid_panel_min"]
+
+    lid_parts = [(lid, col)]
+    for mesh, c in load_tile(lid_tile) if lid_tile else []:
+        m = _turn_over(mesh, py + pl)
+        m.apply_translation([px, 0, 0])
+        lid_parts.append((m, c))
+    y = lid.bounds[1][1] + lid.bounds[0][1]
+    z = lid.bounds[1][2] + base.bounds[1][2]
+    parts = [(base, col)] + [(_turn_over(m, y, z), c) for m, c in lid_parts]
+
+    sec = base.section(plane_origin=[0, 0, 0.5], plane_normal=[0, 0, 1]).bounds
+    cx, cy = (sec[0][0] + sec[1][0]) / 2, (sec[0][1] + sec[1][1]) / 2
+    for mesh, c in load_tile(base_tile) if base_tile else []:
+        m = _turn_over(mesh, cy + pl / 2)
+        m.apply_translation([cx - pw / 2, 0, 0])
+        parts.append((m, c))
+    return parts
+
+
 def assemble_case(case_dir, lid_tile=None, base_tile=None, case_colour="#9e9e9e"):
-    """Closed case with its tiles, as cardtile's own case fits together (lid turned over onto the base lip)."""
+    """Closed case with its tiles."""
     with open(os.path.join(case_dir, "case.json")) as f:
         info = json.load(f)
+    if info.get("kind") == "clip_box":
+        return assemble_clip_box(case_dir, info, lid_tile, base_tile, rgb(case_colour))
     p = info["params"]
     W, L = info["outer"]
     base, lid = trimesh.load(os.path.join(case_dir, "base.stl")), trimesh.load(os.path.join(case_dir, "lid.stl"))

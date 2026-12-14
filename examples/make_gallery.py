@@ -2,27 +2,38 @@
 import os
 import sys
 
+import numpy as np
 from PIL import Image
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
 PREVIEWS = os.path.join(OUT, "previews")
 
 
-def sheets(names):
-    tiles = [Image.open(os.path.join(PREVIEWS, f"{n}_tile_topdown.png")).crop((200, 40, 600, 560)) for n in names]
-    w, h = tiles[0].size
-    sheet = Image.new("RGB", (w * len(tiles), h), "white")
-    for i, im in enumerate(tiles):
-        sheet.paste(im, (i * w, 0))
-    sheet.save(os.path.join(OUT, "tiles_sheet.png"))
+def content_box(im, pad=12):
+    """Bounding box of everything that isn't the render's plain gradient background."""
+    a = np.asarray(im.convert("RGB")).astype(int)
+    rows, cols = np.where(np.abs(a - a[:, :1]).sum(2) > 24)
+    return (max(cols.min() - pad, 0), max(rows.min() - pad, 0),
+            min(cols.max() + pad, im.width), min(rows.max() + pad, im.height))
 
-    cases = [Image.open(os.path.join(PREVIEWS, f"{n}_case_top.png")).crop((100, 60, 700, 520)) for n in names]
-    w, h = cases[0].size
-    cols = 3
-    sheet = Image.new("RGB", (w * cols, h * ((len(cases) + cols - 1) // cols)), "white")
-    for i, im in enumerate(cases):
-        sheet.paste(im, ((i % cols) * w, (i // cols) * h))
-    sheet.save(os.path.join(OUT, "cases_sheet.png"))
+
+def sheet(paths, cols, out):
+    ims = [Image.open(p).convert("RGB") for p in paths]
+    boxes = [content_box(im) for im in ims]
+    w = max(b[2] - b[0] for b in boxes)
+    h = max(b[3] - b[1] for b in boxes)
+    rows = (len(ims) + cols - 1) // cols
+    canvas = Image.new("RGB", (w * cols, h * rows), "white")
+    for i, (im, b) in enumerate(zip(ims, boxes)):
+        cx, cy = (b[0] + b[2]) // 2, (b[1] + b[3]) // 2
+        canvas.paste(im.crop((cx - w // 2, cy - h // 2, cx - w // 2 + w, cy - h // 2 + h)),
+                     ((i % cols) * w, (i // cols) * h))
+    canvas.save(out)
+
+
+def sheets(names):
+    sheet([os.path.join(PREVIEWS, f"{n}_tile_topdown.png") for n in names], 3, os.path.join(OUT, "tiles_sheet.png"))
+    sheet([os.path.join(PREVIEWS, f"{n}_case_top.png") for n in names], 3, os.path.join(OUT, "cases_sheet.png"))
 
 
 def gifs(names, every=4, size=(300, 270)):

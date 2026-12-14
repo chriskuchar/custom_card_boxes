@@ -10,8 +10,9 @@ logo, and is dedicated to the public domain under
 | `basketball_player_stencil.jpg` | a generic player dunking (no team, no number) | AI image generation |
 | `gsp_dog_stencil.jpg` | a German Shorthaired Pointer on point in tall grass | AI image generation |
 | `king_card_stencil.jpg` | a double-ended king court card | AI image generation |
-| `controller_11x16.png` | a generic game controller, 11 x 16 pixels, 4 colours | drawn in code by `../make_example_images.py` |
-| `play_overlay.png` | "PLAY" lettering overlay at panel proportions | drawn in code by `../make_example_images.py` |
+| `*_accent.png` | accent masks: white = the art there prints in the 4th colour (crowns, ball and hoop, cape, grass) | drawn in code by `../make_example_images.py` |
+| `controller_16x11.png` | a generic game controller, 16 x 11 pixels, 4 colours | drawn in code by `../make_example_images.py` |
+| `play_overlay.png` | "PLAY" lettering overlay at panel proportions (92 x 61 mm) | drawn in code by `../make_example_images.py` |
 
 The prompt used for every stencil asked for flat solid white shapes on a black background, no grey, no
 gradients, no hairline details, a thin rounded-rectangle frame, and no text or logos (the king's corner "K"

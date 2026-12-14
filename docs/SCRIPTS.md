@@ -11,7 +11,29 @@ own.
 
 ---
 
-## `case`: a two-piece card case
+## The clip box (`cases/clip_box`)
+
+The box every example uses: a hinged box with two snap clips and a card insert, by kielnia
+([MakerWorld](https://makerworld.com/en/models/3747538-uno-card-game-storage-box)). There's nothing to generate;
+pass the folder wherever a case goes:
+
+```bash
+python -m cardtile stencil art.png -o out/t --panel cases/clip_box/case.json --rotate 90
+python -m cardtile project -o box.3mf --case cases/clip_box --case-slot 1 --lid-tile out/t --base-tile out/t
+python -m cardtile render  -o out/box --case cases/clip_box --lid-tile out/t --base-tile out/t --video
+```
+
+`case.json` holds the panel (92 x 61 mm, 3 mm corners), where it sits on the face-down lid (`lid_panel_min`), and
+the list of parts. `project` puts every part listed (lid, base, `latch_1`, `latch_2`, `card_insert`) on
+`--case-slot`. `render` closes the box by turning the lid over about X onto the base, puts the lid tile on the
+lid's panel and centres the base tile under the base. The clips and insert aren't drawn in the previews.
+
+To add another ready-made box, make a folder with its STLs and a `case.json` with `"kind": "clip_box"`, `parts`,
+`panel` and `lid_panel_min` (the panel's corner in the lid STL's coordinates, measured face down).
+
+---
+
+## `case`: a simple two-piece case for other card sizes
 
 ```bash
 python -m cardtile case -o out/case --cards poker --deck 20
@@ -38,10 +60,12 @@ each side).
 
 ---
 
-## `stencil`: any black/white picture → raised two-colour tile
+## `stencil`: any black/white picture → raised tile, with an optional accent colour
 
 ```bash
-python -m cardtile stencil art.png -o out/art_tile --panel out/case/case.json
+python -m cardtile stencil art.png -o out/art_tile --panel cases/clip_box/case.json --rotate 90
+python -m cardtile stencil art.png -o out/art_tile --panel cases/clip_box/case.json --rotate 90 \
+    --accent art_accent.png --accent-colour "#ffc107"                                 # 3 colours on the tile
 python -m cardtile stencil art.png -o out/art_tile --size 92x61 --radius 1.5          # any case: type the panel size
 python -m cardtile stencil art.png -o out/art_tile --from-stl someones_lid.stl --face bottom --stl-margin 2
 ```
@@ -58,6 +82,9 @@ python -m cardtile stencil art.png -o out/art_tile --from-stl someones_lid.stl -
 | `--rotate` | 0 | rotate the art 90/180/270 (e.g. portrait art on a landscape lid) |
 | `--invert` | off | raise the dark parts instead of the light parts |
 | `--threshold` | 128 | grey level splitting light from dark |
+| `--accent` | – | mask image of the same picture: white = that part of the art takes the accent colour |
+| `--accent-colour`, `--accent-slot` | `#ffc107`, 4 | accent preview colour and AMS slot |
+| `--accent-h` | same as `--art-h` | accent height above the plate (raise it to make the accent stand proud) |
 
 How it works:
 1. The image is converted to grey (transparent counts as dark), thresholded, and cleared of specks of 20 px or
@@ -66,7 +93,11 @@ How it works:
    one is XORed in), so outlines inside outlines become holes: eyes, letters, the inside of a frame.
 3. The shapes are scaled into the panel, thickened if asked, simplified to 0.04 mm, clipped just inside the panel,
    and pieces under 0.25 mm² are dropped as too small to print.
-4. The plate is extruded from 0 to `plate-t`, and the art from `plate-t` to `plate-t + art-h`. Each part is joined
+4. With `--accent`, the mask is resized to the art image if needed, then cropped and rotated with exactly the same
+   box and angle as the art, traced and scaled the same way. The art inside the mask becomes the accent part and
+   the rest stays the main art, so the two meet edge to edge. The mask only needs to be roughly painted: it only
+   decides colour, never shape, so painting over black areas does nothing.
+5. The plate is extruded from 0 to `plate-t`, and the art (and accent) from `plate-t` up. Each part is joined
    into one watertight solid with `manifold3d`.
 
 ---
@@ -74,7 +105,7 @@ How it works:
 ## `pixel`: pixel art → multi-height block tile (up to 4 colours)
 
 ```bash
-python -m cardtile pixel sprite_11x16.png -o out/sprite --panel out/case/case.json \
+python -m cardtile pixel sprite_16x11.png -o out/sprite --panel cases/clip_box/case.json \
     --slot "#00897b=1" --height "#37474f=2.0" --overlay lettering.png --overlay-colour "#fafafa"
 ```
 
@@ -103,10 +134,10 @@ overlay colour. More than four distinct colours stops with an error, because a 4
 ## `project`: one plate, every part already on its AMS slot
 
 ```bash
-python -m cardtile project -o my_case.3mf --case out/case --case-slot 1 --lid-tile out/t --base-tile out/t
+python -m cardtile project -o my_box.3mf --case cases/clip_box --case-slot 1 --lid-tile out/t --base-tile out/t
 ```
 
-This lays the lid, base and tiles out on a 256 mm plate (`--bed 180` for an A1 mini; if it doesn't fit, press
+This lays every case part (for the clip box: lid, base, 2 clips, insert) and the tiles out on a 256 mm plate (`--bed 180` for an A1 mini; if it doesn't fit, press
 Arrange in the slicer). It writes a 3MF where every part carries its filament slot in
 `Metadata/model_settings.config`. This was checked by loading and re-exporting the files with Bambu Studio 2.9
 (`bambu-studio --export-3mf`): all slots were kept.
@@ -123,8 +154,8 @@ python -m cardtile render -o out/tile_preview --tile out/t
 
 This writes `_top.png`, `_bottom.png` and `_topdown.png`, plus an 8-second turntable MP4 with `--video`. The
 renderer is a small numpy depth-buffer renderer (back faces skipped, two lights plus a camera light, rendered at
-2x and scaled down) that runs on every CPU core and encodes with `imageio-ffmpeg`. Case assembly only works for
-cases made by `cardtile case`. For other cases, render the tile on its own.
+2x and scaled down) that runs on every CPU core and encodes with `imageio-ffmpeg`. Case assembly works for the clip
+box and for cases made by `cardtile case`. For other cases, render the tile on its own.
 
 ---
 
@@ -132,11 +163,12 @@ cases made by `cardtile case`. For other cases, render the tile on its own.
 
 | You have | Use |
 |---|---|
+| the clip box | `--panel cases/clip_box/case.json` |
 | a case from `cardtile case` | `--panel out/case/case.json` |
 | calipers, or a size from a listing | `--size 92x61 --radius 1.5` (`--rotate-panel` swaps it to portrait) |
 | the case's STL | `--from-stl lid.stl --face bottom --stl-margin 2` |
 
 `--from-stl` finds the **largest flat face** on the bottom (or `--face top`) of the STL, removes any holes in it,
 and shrinks it by the margin. *Bottom* is the face lying on the build plate, which is usually the decorated face of
-a lid that prints face-down. The example action-figure tile is built this way from the repo case's `lid.stl`,
-and it comes out identical to the `case.json` panel.
+a lid that prints face-down. It finds the whole flat face, so on a lid with a raised rim or a recessed logo area
+(like the clip box) measure the panel instead.

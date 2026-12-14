@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the example case, the five example tiles, a ready-to-slice project 3MF for each, and previews.
+# Builds the five example tiles for the hinged clip box, a ready-to-slice project 3MF for each, and previews.
 #   PY=/path/to/python examples/build_all.sh        (default: python3)
 #   VIDEO=0 examples/build_all.sh                   (skip the MP4s)
 set -euo pipefail
@@ -8,50 +8,52 @@ PY=${PY:-python3}
 VIDEO=${VIDEO:-1}
 OUT=examples/output
 IMG=examples/images
+CASE=cases/clip_box
 CT="$PY -m cardtile"
 EXAMPLES="action_figure basketball gsp_dog king_card controller"
 mkdir -p "$OUT"
 
 $PY examples/make_example_images.py
 
-# 1. one poker-size case (63.5 x 88.9 mm cards, 20 mm stack) shared by every example
-$CT case -o $OUT/case --cards poker --deck 20
+# 1. tiles for the box's 92 x 61 mm panel (described in $CASE/case.json)
+# stencils: slot 1 = box colour, slot 2 = backing plate, slot 3 = raised art, slot 4 = accent
+# (the art under the white parts of the *_accent.png mask).
+# The art is portrait and the panel is landscape, so it is turned 90 degrees (head towards the hinge side).
+$CT stencil $IMG/action_figure_stencil.jpg     -o $OUT/action_figure --name action_figure --panel $CASE/case.json \
+    --rotate 90 --plate-colour "#263238" --art-colour "#ffd600" --thicken 0.1 \
+    --accent $IMG/action_figure_accent.png --accent-colour "#e53935"
+$CT stencil $IMG/basketball_player_stencil.jpg -o $OUT/basketball    --name basketball    --panel $CASE/case.json \
+    --rotate 90 --plate-colour "#1a1a1a" --art-colour "#f5f5f5" --thicken 0.25 \
+    --accent $IMG/basketball_player_accent.png --accent-colour "#ff8f00"
+$CT stencil $IMG/gsp_dog_stencil.jpg           -o $OUT/gsp_dog       --name gsp_dog       --panel $CASE/case.json \
+    --rotate 90 --plate-colour "#5d4037" --art-colour "#f5f5f5" --thicken 0.15 \
+    --accent $IMG/gsp_dog_accent.png --accent-colour "#7cb342"
+$CT stencil $IMG/king_card_stencil.jpg         -o $OUT/king_card     --name king_card     --panel $CASE/case.json \
+    --rotate 90 --plate-colour "#b71c1c" --art-colour "#f5f5f5" --thicken 0.2 \
+    --accent $IMG/king_card_accent.png --accent-colour "#ffc107"
 
-# 2. tiles
-# stencils: slot 1 = case colour, slot 2 = backing plate, slot 3 = raised art
-# the action figure finds its panel from the lid STL itself, the way you would with any other case
-$CT stencil $IMG/action_figure_stencil.jpg     -o $OUT/action_figure --name action_figure \
-    --from-stl $OUT/case/lid.stl --face bottom --stl-margin 3 \
-    --plate-colour "#263238" --art-colour "#ffd600" --thicken 0.1
-$CT stencil $IMG/basketball_player_stencil.jpg -o $OUT/basketball    --name basketball \
-    --panel $OUT/case/case.json --plate-colour "#1a1a1a" --art-colour "#ff8f00" --thicken 0.25
-$CT stencil $IMG/gsp_dog_stencil.jpg           -o $OUT/gsp_dog       --name gsp_dog \
-    --panel $OUT/case/case.json --plate-colour "#5d4037" --art-colour "#f5f5f5" --thicken 0.15
-$CT stencil $IMG/king_card_stencil.jpg         -o $OUT/king_card     --name king_card \
-    --panel $OUT/case/case.json --plate-colour "#b71c1c" --art-colour "#f5f5f5" --thicken 0.2
-
-# pixel art: background colour on slot 1 (the case prints in it too), "PLAY" lettering raised on top
-$CT pixel $IMG/controller_11x16.png -o $OUT/controller --name controller --panel $OUT/case/case.json \
+# pixel art: background colour on slot 1 (the box prints in it too), "PLAY" lettering raised on top
+$CT pixel $IMG/controller_16x11.png -o $OUT/controller --name controller --panel $CASE/case.json \
     --slot "#00897b=1" --slot "#37474f=2" --slot "#fafafa=3" --slot "#e53935=4" \
     --height "#37474f=2.0" --height "#fafafa=2.4" --height "#e53935=2.4" \
     --overlay $IMG/play_overlay.png --overlay-colour "#fafafa" --overlay-height 2.6
 
-# 3. one plate per design: case + lid tile + base tile, every part already on its AMS slot
+# 2. one plate per design: lid, base, 2 clips, card insert, lid tile, base tile, every part on its AMS slot
 for t in $EXAMPLES; do
-  $CT project -o $OUT/${t}_case_project.3mf --case $OUT/case --case-slot 1 --lid-tile $OUT/$t --base-tile $OUT/$t
+  $CT project -o $OUT/${t}_box_project.3mf --case $CASE --case-slot 1 --lid-tile $OUT/$t --base-tile $OUT/$t
 done
 
-# 4. previews
-declare -A CASE_COLOUR=([action_figure]="#90a4ae" [basketball]="#ff8f00" [gsp_dog]="#d7ccc8" \
-                        [king_card]="#eeeeee" [controller]="#00897b")
+# 3. previews
+declare -A CASE_COLOUR=([action_figure]="#90a4ae" [basketball]="#1565c0" [gsp_dog]="#d7ccc8" \
+                        [king_card]="#212121" [controller]="#00897b")
 for t in $EXAMPLES; do
   $CT render -o $OUT/previews/${t}_tile --tile $OUT/$t
   extra=""
   [ "$VIDEO" = 1 ] && extra="--video"
-  $CT render -o $OUT/previews/${t}_case --case $OUT/case --lid-tile $OUT/$t --base-tile $OUT/$t \
+  $CT render -o $OUT/previews/${t}_case --case $CASE --lid-tile $OUT/$t --base-tile $OUT/$t \
       --case-colour "${CASE_COLOUR[$t]}" $extra
 done
 
-# 5. README gallery: contact sheets, and GIFs from the MP4s
+# 4. README gallery: contact sheets, and GIFs from the MP4s
 $PY examples/make_gallery.py $EXAMPLES
 echo "done: see $OUT/"

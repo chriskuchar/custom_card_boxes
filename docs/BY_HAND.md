@@ -40,16 +40,17 @@ the bottom of the base.
    - *Printed case:* measure the flat area with calipers.
    - *STL only:* open it in the slicer and use the **Measure** tool, or read the object size in the Object list
      and subtract the rim.
-   - *A case from this repo:* `examples/output/case/case.json` has the exact panel (65.5 x 90.9 mm,
-     1 mm corner radius, for poker cards).
+   - *The clip box in this repo:* `cases/clip_box/case.json` has the exact panel: **92 x 61 mm, 3 mm corner
+     radius**, the same on the lid and under the base. Print all five box parts in `cases/clip_box` (lid, base,
+     2 clips, card insert) as they are.
 3. **Shrink by a margin.** Make the tile 2-3 mm smaller than the flat area on each side, so it doesn't overhang
    rounded edges or chamfers.
 4. **Write down:** panel width x height, corner radius, and whether the case prints that face down.
 5. **Check the height.** The tile adds 2-4 mm. On the lid that's only cosmetic. On the base it's what the box
    stands on, so keep the base tile's top fairly even (see step 4).
 
-> Example: a 71.5 x 96.9 mm case with a 4 mm corner radius and a 3 mm margin gives a
-> **65.5 x 90.9 mm** panel with a **1 mm** corner radius.
+> Example: the clip box's lid is about 98 x 67 mm on its flat face, with rounded edges and a raised rim. A 92 x 61 mm
+> panel with **3 mm** corners stays clear of both. The panel is landscape, so portrait art is turned 90°.
 
 ---
 
@@ -57,9 +58,10 @@ the bottom of the base.
 
 Pick **one** of the two styles.
 
-### Style A: stencil (any picture, two colours)
-The light parts of the picture are raised in one colour on a plate of another colour. Examples: the action
-figure, the basketball player, the dog and the king card.
+### Style A: stencil (any picture, two or three colours)
+The light parts of the picture are raised in one colour on a plate of another colour, and an optional **accent**
+gives part of the raised art a third colour (the box is the 4th). Examples: the action figure (red cape), the
+basketball player (orange ball and hoop), the dog (green grass) and the king card (gold crowns).
 
 1. **Start from art you're allowed to use:** your own drawing, a photo you took, public-domain art (CC0), or AI
    art you generated. Don't use logos or characters you don't own.
@@ -67,8 +69,8 @@ figure, the basketball player, the dog and the king card.
    - **Image → Mode → Greyscale**, then **Colours → Threshold** (about 50%) so there's no grey left.
    - Paint out specks, and paint the thin lines thicker.
    - Size check: a white line must end up at least **0.8 mm wide at tile size** (two lines of a 0.4 mm nozzle).
-     If the panel is 65 mm wide and the image is 1000 px wide, 1 px = 0.065 mm, so lines need to be about
-     12 px or more.
+     If the panel is 61 mm across the art and the image is 1000 px wide, 1 px = 0.061 mm, so lines need to be
+     about 13 px or more.
    - A thin frame around the edge (like the examples) looks good and hides small alignment errors.
 3. **Turn it into a vector in Inkscape:**
    1. **File → Import** the PNG/JPG.
@@ -83,17 +85,23 @@ figure, the basketball player, the dog and the king card.
    7. **File → Save As → Plain SVG**, e.g. `art.svg`.
 4. **Draw the plate:** in Inkscape, draw a rectangle exactly the panel size (set W/H in the toolbar, and the corner
    radius rx/ry). Save it as a second SVG, `plate.svg`.
+5. **Accent colour (optional):** in Inkscape, draw a shape roughly over the part that should change colour (the
+   crown, say). Select it and the art, **Edit → Duplicate**, then **Path → Intersection**: that's the accent. Select
+   the art and the shape again and use **Path → Difference** for the rest of the art. Save the two as `accent.svg`
+   and `art.svg`. The shape only needs to be rough, because it's cut against the art.
+   (The script version takes a painted mask image instead: a copy of the picture's canvas, black everywhere
+   except white over the accent. See `examples/images/*_accent.png`.)
 
 ### Style B: pixel blocks (pixel art, up to four colours, different heights)
 Every pixel becomes a block. The background colour gets random heights so the surface looks like it's built from
 blocks. Example: the game controller.
 
-1. **Pick a grid that matches your panel's proportions.** Panel 65.5 x 90.9 mm → **11 x 16** pixels
-   (each block about 6 x 5.7 mm). Blocks of 4-7 mm look and print best.
+1. **Pick a grid that matches your panel's proportions.** Panel 92 x 61 mm → **16 x 11** pixels
+   (each block about 5.75 x 5.5 mm). Blocks of 4-7 mm look and print best.
 2. **Draw it** in Piskel, LibreSprite or GIMP (pencil tool, 1 px), using **at most 4 colours**, one per AMS slot.
    The most common colour is the background.
 3. **Lettering** (optional): blocks are too coarse for letters, so lettering goes on a separate, finer
-   **overlay**. Draw it white on black at the panel's proportions (e.g. 655 x 909 px = 0.1 mm per pixel) with
+   **overlay**. Draw it white on black at the panel's proportions (e.g. 920 x 610 px = 0.1 mm per pixel) with
    chunky letters at least 2 mm thick.
 4. **Turn it into shapes per colour, and per height for the background:**
    - Inkscape: **Path → Trace Bitmap → Multiple scans → Colours**, scans = number of colours, *Smooth* off,
@@ -117,6 +125,8 @@ Menu names vary slightly between versions.
    - Move the part so it sits **on top of** the plate: Z from 1.0 to 1.8 mm. It must not sink into the plate.
      A tiny overlap is fine.
    - Centre it on the plate (X and Y the same as the plate).
+   - With an accent, add `accent.svg` the same way, at the same width, depth and position, so it fills the gaps
+     in `art.svg` exactly.
 3. **Pixel-block tiles:** add each colour SVG as its own part, with its own depth, all starting at the plate's
    top (z = 0.8 mm):
    | Part | Suggested depth above the plate |
@@ -126,7 +136,7 @@ Menu names vary slightly between versions.
    | small details | 2.4 mm |
    | lettering overlay | 2.6 mm, and **cut the blocks under the letters** (or just let the letters stand taller) |
 4. **Assign colours:** in the **Objects** list, click the filament number next to each part and choose its
-   AMS slot. The plate is usually slot 1 or 2, the art the next one.
+   AMS slot. The examples use slot 1 for the box, 2 for the plate, 3 for the art and 4 for the accent.
 5. **Check:** **Slice** and drag the layer slider. The first layers should be the plate colour only, with the art
    colour starting at the plate's top.
 
@@ -181,7 +191,7 @@ Menu names vary slightly between versions.
 | Art "floats" in the slice preview | its part starts above the plate top; set its Z to exactly the plate thickness |
 | Case rocks on the base tile | make the corners and the tallest features level; avoid tall lettering on the base tile |
 | Tile too big for the panel | re-measure the flat area (not the outer size) and leave a 2-3 mm margin |
-| Lid too tight or loose (this repo's case) | regenerate the case with `--fit 0.3` (looser) or `--fit 0.15` (tighter) |
+| Lid too tight or loose (the simple `cardtile case`) | regenerate the case with `--fit 0.3` (looser) or `--fit 0.15` (tighter) |
 
 ---
 
@@ -190,7 +200,7 @@ Menu names vary slightly between versions.
 Everything above is one command each with the scripts in this repo. See [SCRIPTS.md](SCRIPTS.md):
 
 ```bash
-python -m cardtile case    -o out/case --cards poker --deck 20
-python -m cardtile stencil my_art.png --panel out/case/case.json -o out/my_tile --thicken 0.2
-python -m cardtile project -o my_case.3mf --case out/case --case-slot 1 --lid-tile out/my_tile --base-tile out/my_tile
+python -m cardtile stencil my_art.png --panel cases/clip_box/case.json --rotate 90 -o out/my_tile --thicken 0.2 \
+    --accent my_accent.png --accent-colour "#ffc107"
+python -m cardtile project -o my_box.3mf --case cases/clip_box --case-slot 1 --lid-tile out/my_tile --base-tile out/my_tile
 ```

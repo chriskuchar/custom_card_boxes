@@ -1,12 +1,13 @@
 """cardtile: decorative tiles for card cases.
 
-  python -m cardtile case     -o out/case --cards poker --deck 20
-  python -m cardtile stencil  art.png  --panel out/case/case.json -o out/fox_tile
-  python -m cardtile pixel    pixels.png --panel out/case/case.json -o out/pixel_tile
-  python -m cardtile project  --case out/case --lid-tile out/fox_tile --base-tile out/fox_tile -o fox_case.3mf
-  python -m cardtile render   --case out/case --lid-tile out/fox_tile -o out/fox_preview --video
+  python -m cardtile stencil  art.png  --panel cases/clip_box/case.json --rotate 90 -o out/art_tile \
+                              --accent art_accent.png --accent-colour "#ffc107"
+  python -m cardtile pixel    pixels.png --panel cases/clip_box/case.json -o out/pixel_tile
+  python -m cardtile project  --case cases/clip_box --lid-tile out/art_tile --base-tile out/art_tile -o art_box.3mf
+  python -m cardtile render   --case cases/clip_box --lid-tile out/art_tile -o out/art_preview --video
+  python -m cardtile case     -o out/case --cards tarot --deck 25      (simple case for other card sizes)
 
-Panel size for stencil/pixel: --panel case.json | --size 65x90 --radius 1 | --from-stl lid.stl --face bottom
+Panel size for stencil/pixel: --panel case.json | --size 92x61 --radius 3 | --from-stl lid.stl --face bottom
 """
 import argparse
 import json
@@ -66,12 +67,15 @@ def cmd_case(a):
 
 def cmd_stencil(a):
     panel = get_panel(a)
-    plate, raised, _ = stencil_mod.build(a.image, panel, plate_t=a.plate_t, art_h=a.art_h, margin=a.margin,
-                                         mode=a.mode, threshold=a.threshold, invert=a.invert, rotate=a.rotate,
-                                         thicken=a.thicken)
-    write_tile(a.out, a.name, [(a.plate_slot, normalise_hex(a.plate_colour), plate),
-                               (a.art_slot, normalise_hex(a.art_colour), raised)], panel,
-               {"kind": "stencil", "source": os.path.basename(a.image)})
+    plate, raised, accent, _ = stencil_mod.build(
+        a.image, panel, plate_t=a.plate_t, art_h=a.art_h, accent=a.accent, accent_h=a.accent_h, margin=a.margin,
+        mode=a.mode, threshold=a.threshold, invert=a.invert, rotate=a.rotate, thicken=a.thicken)
+    parts = [(a.plate_slot, normalise_hex(a.plate_colour), plate), (a.art_slot, normalise_hex(a.art_colour), raised)]
+    extra = {"kind": "stencil", "source": os.path.basename(a.image)}
+    if accent is not None:
+        parts.append((a.accent_slot, normalise_hex(a.accent_colour), accent))
+        extra["accent"] = os.path.basename(a.accent)
+    write_tile(a.out, a.name, parts, panel, extra)
 
 
 def cmd_pixel(a):
@@ -89,8 +93,10 @@ def cmd_project(a):
     import trimesh
     objects = []
     if a.case:
-        for part in ("lid", "base"):
-            objects.append((part, [(part, trimesh.load(os.path.join(a.case, f"{part}.stl")), a.case_slot)]))
+        with open(os.path.join(a.case, "case.json")) as f:
+            files = json.load(f).get("parts", {"lid": "lid.stl", "base": "base.stl"})
+        for part, stl in files.items():
+            objects.append((part, [(part, trimesh.load(os.path.join(a.case, stl)), a.case_slot)]))
     for label, tile_dir in (("lid_tile", a.lid_tile), ("base_tile", a.base_tile)):
         if tile_dir:
             objects.append(project_mod.tile_parts(tile_dir, label))
@@ -131,7 +137,7 @@ def main(argv=None):
     c.add_argument("--corner", type=float, default=4.0)
     c.set_defaults(fn=cmd_case)
 
-    s = sub.add_parser("stencil", help="black/white graphic -> raised two-colour tile")
+    s = sub.add_parser("stencil", help="black/white graphic -> raised tile, optional accent colour")
     s.add_argument("image")
     s.add_argument("-o", "--out", required=True)
     s.add_argument("--name", default="tile")
@@ -149,6 +155,10 @@ def main(argv=None):
     s.add_argument("--rotate", type=int, default=0, choices=[0, 90, 180, 270])
     s.add_argument("--thicken", type=float, default=0.0,
                    help="widen white lines by this many mm (0.2-0.3 helps thin details print)")
+    s.add_argument("--accent", help="mask image, same picture size: art under its white areas gets the accent colour")
+    s.add_argument("--accent-colour", default="#ffc107")
+    s.add_argument("--accent-slot", type=int, default=4)
+    s.add_argument("--accent-h", type=float, help="accent height above the plate (default: same as --art-h)")
     s.set_defaults(fn=cmd_stencil)
 
     x = sub.add_parser("pixel", help="pixel art -> multi-height block tile (up to 4 colours)")
@@ -171,7 +181,7 @@ def main(argv=None):
 
     j = sub.add_parser("project", help="lay case + tiles out on one plate as a slot-mapped 3MF")
     j.add_argument("-o", "--out", required=True)
-    j.add_argument("--case", help="folder written by the 'case' command")
+    j.add_argument("--case", help="case folder with a case.json: cases/clip_box, or one written by 'case'")
     j.add_argument("--case-slot", type=int, default=4)
     j.add_argument("--lid-tile")
     j.add_argument("--base-tile")

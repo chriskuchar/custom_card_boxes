@@ -1,4 +1,5 @@
-"""Black/white graphic -> two-colour tile: a backing plate with the white parts of the image raised on top."""
+"""Black/white graphic -> tile: a backing plate with the white parts of the image raised on top,
+optionally split into main art and an accent colour by a painted mask."""
 import numpy as np
 from PIL import Image
 from shapely import affinity
@@ -9,19 +10,35 @@ from skimage import measure, morphology
 from .geometry import extrude, polygons, union
 
 
-def image_mask(path, threshold=128, invert=False, rotate=0, crop=True, speck_px=20):
-    """True where the image is light (or dark with invert). Alpha counts as dark."""
+def _light(path, threshold=128, invert=False, size=None):
     img = Image.open(path).convert("RGBA")
+    if size and img.size != size:
+        img = img.resize(size, Image.NEAREST)
     rgba = np.asarray(img).astype(float)
     grey = (0.299 * rgba[..., 0] + 0.587 * rgba[..., 1] + 0.114 * rgba[..., 2]) * (rgba[..., 3] / 255)
     mask = grey > threshold
     if invert:
         mask = ~mask & (rgba[..., 3] > 0)
-    mask = morphology.remove_small_objects(mask, max_size=speck_px)
+    return mask
+
+
+def image_mask(path, threshold=128, invert=False, rotate=0, crop=True, speck_px=20, accent=None):
+    """True where the image is light (or dark with invert). Alpha counts as dark.
+
+    accent: optional second image of the same picture, white where the art should take the accent colour.
+    It is cropped and rotated exactly like the art, and returned as a second mask.
+    """
+    mask = morphology.remove_small_objects(_light(path, threshold, invert), max_size=speck_px)
+    acc = _light(accent, size=mask.shape[::-1]) if accent else None
     if crop and mask.any():
         rows, cols = np.where(mask)
-        mask = mask[rows.min():rows.max() + 1, cols.min():cols.max() + 1]
-    return np.rot90(mask, k=(rotate // 90) % 4)
+        box = slice(rows.min(), rows.max() + 1), slice(cols.min(), cols.max() + 1)
+        mask = mask[box]
+        acc = acc[box] if acc is not None else None
+    k = (rotate // 90) % 4
+    if accent:
+        return np.rot90(mask, k=k), np.rot90(acc, k=k)
+    return np.rot90(mask, k=k)
 
 
 def trace(mask):
@@ -52,19 +69,34 @@ def fit(shape, mask_shape, panel, margin, mode="contain"):
     return affinity.translate(shape, ox, oy)
 
 
+def _clean(geom, min_area):
+    return unary_union([g for g in polygons(geom) if g.area >= min_area])
+
+
 def art_geometry(path, panel, margin=1.0, mode="contain", threshold=128, invert=False, rotate=0,
-                 crop=True, simplify=0.04, min_area=0.25, thicken=0.0):
-    """thicken (mm) widens every white line by this much so hairlines survive a 0.4 mm nozzle."""
-    mask = image_mask(path, threshold, invert, rotate, crop)
+                 crop=True, simplify=0.04, min_area=0.25, thicken=0.0, accent=None):
+    """thicken (mm) widens every white line by this much so hairlines survive a 0.4 mm nozzle.
+
+    With accent (a mask image), returns (main art, accent art): the art under the mask's white areas is split off.
+    """
+    masks = image_mask(path, threshold, invert, rotate, crop, accent=accent)
+    mask = masks[0] if accent else masks
     art = fit(trace(mask), mask.shape, panel, margin, mode).simplify(simplify)
     if thicken > 0:
         art = art.buffer(thicken / 2, join_style=1)
-    art = art.intersection(panel.buffer(-0.2))
-    return unary_union([g for g in polygons(art) if g.area >= min_area])
+    art = _clean(art.intersection(panel.buffer(-0.2)), min_area)
+    if not accent:
+        return art
+    region = fit(trace(masks[1]), mask.shape, panel, margin, mode).buffer(0)
+    return _clean(art.difference(region), min_area), _clean(art.intersection(region), min_area)
 
 
-def build(path, panel, plate_t=1.0, art_h=0.8, **kw):
-    art = art_geometry(path, panel, **kw)
+def build(path, panel, plate_t=1.0, art_h=0.8, accent=None, accent_h=None, **kw):
+    """Returns plate, raised art, accent art (None without an accent mask), and the art outline."""
     plate = union(extrude(panel, 0, plate_t))
-    raised = union(extrude(art, plate_t, plate_t + art_h))
-    return plate, raised, art
+    if not accent:
+        art = art_geometry(path, panel, **kw)
+        return plate, union(extrude(art, plate_t, plate_t + art_h)), None, art
+    art, acc = art_geometry(path, panel, accent=accent, **kw)
+    top = plate_t + (accent_h if accent_h is not None else art_h)
+    return plate, union(extrude(art, plate_t, plate_t + art_h)), union(extrude(acc, plate_t, top)), art

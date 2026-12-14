@@ -1,8 +1,8 @@
 {
   "name": "controller",
   "size": [
-    65.5,
-    90.9,
+    92.0,
+    61.0,
     3.4000000953674316
   ],
   "parts": [
@@ -36,14 +36,14 @@
     }
   ],
   "kind": "pixel",
-  "source": "controller_11x16.png",
+  "source": "controller_16x11.png",
   "grid": [
-    11,
-    16
+    16,
+    11
   ],
   "cell_mm": [
-    5.954545454545454,
-    5.68125
+    5.75,
+    5.545454545454546
   ],
   "background": "#00897b",
   "slots": {

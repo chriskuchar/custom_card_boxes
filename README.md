@@ -1,25 +1,29 @@
 # custom_card_boxes
 
-**Put any graphic on any 3D-printed card case.** Turn a picture or pixel art into a thin multi-colour tile that
-prints flat with no supports and glues onto the lid and base. The case is never modified, so the cards still fit
-and the hinges and latches still work.
+**Put any graphic on a 3D-printed card box.** Turn a picture or pixel art into a thin 4-colour tile that prints flat
+with no supports and glues onto the lid and the base. The box itself is never modified, so the hinge, the clips
+and the card insert work exactly as designed.
 
 <p align="center">
-  <img src="examples/output/previews/action_figure_case.gif" width="19%" alt="action figure case">
-  <img src="examples/output/previews/basketball_case.gif" width="19%" alt="basketball case">
-  <img src="examples/output/previews/gsp_dog_case.gif" width="19%" alt="German Shorthaired Pointer case">
-  <img src="examples/output/previews/king_card_case.gif" width="19%" alt="king card case">
-  <img src="examples/output/previews/controller_case.gif" width="19%" alt="game controller case">
+  <img src="examples/output/previews/action_figure_case.gif" width="19%" alt="action figure box">
+  <img src="examples/output/previews/basketball_case.gif" width="19%" alt="basketball box">
+  <img src="examples/output/previews/gsp_dog_case.gif" width="19%" alt="German Shorthaired Pointer box">
+  <img src="examples/output/previews/king_card_case.gif" width="19%" alt="king card box">
+  <img src="examples/output/previews/controller_case.gif" width="19%" alt="game controller box">
 </p>
 
-<p align="center"><img src="examples/output/tiles_sheet.png" alt="the five example tiles"></p>
+<p align="center"><img src="examples/output/tiles_sheet.png" width="90%" alt="the five example tiles"></p>
 
-- **Any graphic:** black/white art becomes raised two-colour *stencil* tiles. Pixel art becomes *block* tiles with
-  up to 4 colours, random block heights and raised lettering.
-- **Any card case:** use the included parametric case (poker, bridge, tarot, mini or a custom size), type in your
-  case's panel size, or point it at your case's STL and it finds the flat face for you.
-- **Colours already mapped:** the 3MF files load in Bambu Studio and OrcaSlicer with every part already on its
-  AMS slot.
+- **The box:** a hinged card box with two snap clips and a card insert that holds the deck
+  ([`cases/clip_box`](cases/clip_box), designed by kielnia). Each example prints all of it: lid, base, 2 clips,
+  insert and the two art tiles.
+- **Any graphic, 4 colours:** black/white art becomes a raised *stencil* tile; paint an accent mask to give part of
+  it a 4th colour (the king's crowns, the dog's grass). Pixel art becomes a *block* tile with up to 4 colours,
+  random block heights and raised lettering.
+- **Any other case too:** type in its panel size, point the tools at its STL to find the flat face, or generate a
+  simple two-piece case for poker, bridge, tarot or mini cards.
+- **Colours already mapped:** the 3MF files open in Bambu Studio and OrcaSlicer with every part already on its AMS
+  slot.
 - **By hand or automated:** [docs/BY_HAND.md](docs/BY_HAND.md) walks through the whole process with free tools
   (Inkscape, a slicer, Tinkercad). [docs/SCRIPTS.md](docs/SCRIPTS.md) does each step in one command.
 
@@ -27,27 +31,29 @@ and the hinges and latches still work.
 
 ## The examples
 
-All five use the same poker-size case from this repo (71.5 x 96.9 mm, room for a 20 mm stack of cards), and
-all the artwork is original and **public domain (CC0)**. Each has a ready-to-print project: case, lid tile and
-base tile on one plate, colours assigned.
+All five use the clip box, and all the artwork is original and **public domain (CC0)**. Each has a ready-to-print
+project: lid, base, both clips, card insert, lid tile and base tile on one plate, colours assigned to AMS slots 1-4.
 
-| | Example | Style | AMS slots | Print it |
+| | Example | How | AMS slots | Print it |
 |---|---|---|---|---|
-| <img src="examples/output/previews/action_figure_case_top.png" width="220"> | **Action figure**: an original jointed toy hero on a display stand | stencil, panel found from the lid STL | 1 case · 2 slate plate · 3 yellow art | [`action_figure_case_project.3mf`](examples/output/action_figure_case_project.3mf) |
-| <img src="examples/output/previews/basketball_case_top.png" width="220"> | **Basketball player**: mid-dunk with motion lines and a netted hoop | stencil, `--thicken 0.25` for the net | 1 case · 2 black plate · 3 orange art | [`basketball_case_project.3mf`](examples/output/basketball_case_project.3mf) |
-| <img src="examples/output/previews/gsp_dog_case_top.png" width="220"> | **German Shorthaired Pointer**: on point in tall grass, birds taking off | stencil | 1 case · 2 liver-brown plate · 3 white art | [`gsp_dog_case_project.3mf`](examples/output/gsp_dog_case_project.3mf) |
-| <img src="examples/output/previews/king_card_case_top.png" width="220"> | **King face card**: a double-ended court card with corner indices | stencil, `--thicken 0.2` for the robe pattern | 1 case · 2 red plate · 3 white art | [`king_card_case_project.3mf`](examples/output/king_card_case_project.3mf) |
-| <img src="examples/output/previews/controller_case_top.png" width="220"> | **Game controller**: 11 x 16 pixel art with raised "PLAY" | pixel blocks + lettering overlay | 1 teal · 2 charcoal · 3 white · 4 red | [`controller_case_project.3mf`](examples/output/controller_case_project.3mf) |
+| <img src="examples/output/previews/action_figure_case_top.png" width="220"> | **Action figure**: an original jointed toy hero on a display stand | stencil, red cape from an accent mask | 1 grey box · 2 slate plate · 3 yellow art · 4 red cape | [`action_figure_box_project.3mf`](examples/output/action_figure_box_project.3mf) |
+| <img src="examples/output/previews/basketball_case_top.png" width="220"> | **Basketball player**: mid-dunk with motion lines and a netted hoop | stencil, `--thicken 0.25` for the net | 1 blue box · 2 black plate · 3 white player · 4 orange ball and hoop | [`basketball_box_project.3mf`](examples/output/basketball_box_project.3mf) |
+| <img src="examples/output/previews/gsp_dog_case_top.png" width="220"> | **German Shorthaired Pointer**: on point in tall grass, birds taking off | stencil, grass mask picked out by line thickness | 1 stone box · 2 liver-brown plate · 3 white dog · 4 green grass | [`gsp_dog_box_project.3mf`](examples/output/gsp_dog_box_project.3mf) |
+| <img src="examples/output/previews/king_card_case_top.png" width="220"> | **King face card**: a double-ended court card with corner indices | stencil, `--thicken 0.2` for the robe pattern | 1 black box · 2 red plate · 3 white art · 4 gold crowns | [`king_card_box_project.3mf`](examples/output/king_card_box_project.3mf) |
+| <img src="examples/output/previews/controller_case_top.png" width="220"> | **Game controller**: 16 x 11 pixel art with raised "PLAY" | pixel blocks + lettering overlay | 1 teal box and background · 2 charcoal · 3 white · 4 red | [`controller_box_project.3mf`](examples/output/controller_box_project.3mf) |
 
 Each example also has its tile on its own (`examples/output/<name>/<name>.3mf` plus one STL per colour), top,
 bottom and top-down previews, and an 8-second turntable video in `examples/output/previews/`.
 
 <details>
-<summary>The source images (examples/images)</summary>
+<summary>The source images and accent masks (examples/images)</summary>
 
 | Action figure | Basketball | GSP | King | Controller |
 |---|---|---|---|---|
-| <img src="examples/images/action_figure_stencil.jpg" width="150"> | <img src="examples/images/basketball_player_stencil.jpg" width="150"> | <img src="examples/images/gsp_dog_stencil.jpg" width="150"> | <img src="examples/images/king_card_stencil.jpg" width="150"> | <img src="examples/images/controller_11x16_preview.png" width="150"> |
+| <img src="examples/images/action_figure_stencil.jpg" width="150"> | <img src="examples/images/basketball_player_stencil.jpg" width="150"> | <img src="examples/images/gsp_dog_stencil.jpg" width="150"> | <img src="examples/images/king_card_stencil.jpg" width="150"> | <img src="examples/images/controller_16x11_preview.png" width="150"> |
+| <img src="examples/images/action_figure_accent.png" width="150"> | <img src="examples/images/basketball_player_accent.png" width="150"> | <img src="examples/images/gsp_dog_accent.png" width="150"> | <img src="examples/images/king_card_accent.png" width="150"> | <img src="examples/images/play_overlay.png" width="150"> |
+
+Second row: the accent masks (white = 4th colour) and the "PLAY" lettering overlay.
 
 </details>
 
@@ -61,72 +67,82 @@ cd custom_card_boxes
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 
-# a case for poker-size cards, then your art on it
-python -m cardtile case    -o out/case --cards poker --deck 20
-python -m cardtile stencil my_art.png -o out/my_tile --panel out/case/case.json --thicken 0.2
-python -m cardtile project -o my_case.3mf --case out/case --case-slot 1 --lid-tile out/my_tile --base-tile out/my_tile
-python -m cardtile render  -o out/my_preview --case out/case --lid-tile out/my_tile --video
+# your art on the clip box, with an optional accent colour
+python -m cardtile stencil my_art.png -o out/my_tile --panel cases/clip_box/case.json --rotate 90 \
+    --plate-colour "#1a1a1a" --art-colour "#f5f5f5" --accent my_accent.png --accent-colour "#ffc107"
+python -m cardtile project -o my_box.3mf --case cases/clip_box --case-slot 1 --lid-tile out/my_tile --base-tile out/my_tile
+python -m cardtile render  -o out/my_preview --case cases/clip_box --lid-tile out/my_tile --base-tile out/my_tile --video
 ```
 
-Open `my_case.3mf` in Bambu Studio or OrcaSlicer, check the filaments in the left panel match your AMS, and
-slice. Print the tiles flat side down with no supports, then glue them on (gel CA or epoxy).
+`--rotate 90` turns portrait art to fit the box's 92 x 61 mm landscape panel; leave it out for landscape art. The
+accent mask is a copy of your picture's canvas, black everywhere except white over the parts that should take the
+4th colour. Paint it in any editor.
 
-**Already have a case?** Skip `case` and give the tile size directly:
+Open `my_box.3mf` in Bambu Studio or OrcaSlicer, check the filaments in the left panel match your AMS, and slice.
+Print the tiles flat side down with no supports, then glue them onto the lid and under the base (gel CA or epoxy).
+
+**Pixel art?** Draw it at about 6 mm per pixel for your panel (16 x 11 for the clip box), with at most 4 colours:
 
 ```bash
-python -m cardtile stencil my_art.png -o out/my_tile --size 92x61 --radius 1.5        # measured panel
-python -m cardtile stencil my_art.png -o out/my_tile --from-stl lid.stl --face bottom  # read from the STL
+python -m cardtile pixel sprite.png -o out/sprite --panel cases/clip_box/case.json --overlay lettering.png
 ```
 
-**Pixel art?** Draw it at about 6 mm per pixel for your panel (11 x 16 for poker cards), with at most 4 colours:
+**A different case?** Give the tile size directly, or generate a simple two-piece case for other card sizes:
 
 ```bash
-python -m cardtile pixel sprite.png -o out/sprite --panel out/case/case.json --overlay lettering.png
+python -m cardtile stencil my_art.png -o out/my_tile --size 92x61 --radius 3            # measured panel
+python -m cardtile stencil my_art.png -o out/my_tile --from-stl lid.stl --face bottom   # read from the STL
+python -m cardtile case -o out/case --cards tarot --deck 25                             # then --panel out/case/case.json
 ```
 
-Rebuild every example (about 2 minutes on 20 cores): `PY=.venv/bin/python examples/build_all.sh`
+Rebuild every example (about 3 minutes on 20 cores): `PY=.venv/bin/python examples/build_all.sh`
 
 ---
 
 ## How it works
 
-<p align="center"><img src="examples/output/cases_sheet.png" width="80%" alt="all five cases"></p>
+<p align="center"><img src="examples/output/cases_sheet.png" width="90%" alt="all five boxes"></p>
 
 ```
-   raised art / blocks      ▄▄ ▄▄▄   ▄ ▄▄     <- up to 3.4 mm, prints straight up, no supports
+   accent / raised art       ▄▄ ▄▄▄   ▄ ▄▄     <- 0.8 mm (stencil) to 2.6 mm (blocks), no supports
    backing plate            ██████████████     <- 0.8-1.0 mm
    ───────────── glue ───────────────────
-   case lid (never changed) ████████████████
+   box lid (never changed)  ████████████████
 ```
 
-1. **Panel.** Find the flat area on the lid and base: from `case.json`, a typed size, or the largest flat face of
-   the STL, shrunk 2-3 mm.
+1. **Panel.** The flat area on the lid and base: from `case.json`, a typed size, or the largest flat face of an
+   STL, shrunk 2-3 mm.
 2. **Graphic → shapes.** Threshold and trace the outlines (stencil), or turn each pixel into a block (pixel art).
+   An accent mask, cropped and rotated exactly like the art, splits off the parts that take the 4th colour.
 3. **Shapes → solids.** Extrude the plate and the raised parts, joined per colour into watertight meshes with
    `manifold3d`.
-4. **Slots.** Each colour is a separate part tagged with its AMS slot in the 3MF.
+4. **Slots.** Each colour is a separate part tagged with its AMS slot in the 3MF. The box parts go on slot 1.
 
 Full details: [docs/SCRIPTS.md](docs/SCRIPTS.md). Doing it by hand: [docs/BY_HAND.md](docs/BY_HAND.md).
 
 ## Repo layout
 
 ```
+cases/clip_box/      the hinged box: lid, base, 2 clips, card insert, and case.json (where the art goes)
 cardtile/            the Python package (python -m cardtile ...)
-  case.py              parametric two-piece card case
-  stencil.py           B/W image -> traced, raised two-colour tile
+  stencil.py           B/W image (+ accent mask) -> traced, raised tile in up to 3 colours
   pixel.py             pixel art -> multi-height block tile + lettering overlay
+  case.py              simple parametric two-piece case for other card sizes
   geometry.py          extrusion, manifold booleans, find-the-flat-face-of-any-STL
   bambu_3mf.py         3MF writer with per-part AMS slots
   project.py, render.py  plate layout; software renderer for stills + turntables
 docs/BY_HAND.md      step-by-step by hand: measuring, Inkscape, slicer, printing, gluing
 docs/SCRIPTS.md      every command and option, and how each step works
-examples/            images (CC0), build_all.sh, and output/ with every generated file
+examples/            images and masks (CC0), build_all.sh, and output/ with every generated file
 ```
 
 ## Licence and artwork
 
-Code: [MIT](LICENSE). Example images and generated models: [CC0](examples/images/README.md).
+Code: [MIT](LICENSE). Example images, masks and generated tiles: [CC0](examples/images/README.md).
+
+The clip box in `cases/clip_box` is kielnia's design from
+[MakerWorld](https://makerworld.com/en/models/3747538-uno-card-game-storage-box) and stays under its MakerWorld
+licence, not the licences above. If you print it, rate or boost the original.
 
 Only put artwork on your tiles that you have the rights to use: your own art, public domain, or properly licensed.
-Characters, team logos and brand marks belong to their owners. If you decorate a case designed by someone else,
-check that case's licence before sharing the result.
+Characters, team logos and brand marks belong to their owners.

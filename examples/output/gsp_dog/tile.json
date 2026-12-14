@@ -1,8 +1,8 @@
 {
   "name": "gsp_dog",
   "size": [
-    65.5,
-    90.9,
+    92.0,
+    61.0,
     1.7999999523162842
   ],
   "parts": [
@@ -19,8 +19,16 @@
       "stl": "gsp_dog_slot3_f5f5f5.stl",
       "height": 1.7999999523162842,
       "watertight": true
+    },
+    {
+      "slot": 4,
+      "colour": "#7cb342",
+      "stl": "gsp_dog_slot4_7cb342.stl",
+      "height": 1.7999999523162842,
+      "watertight": true
     }
   ],
   "kind": "stencil",
-  "source": "gsp_dog_stencil.jpg"
+  "source": "gsp_dog_stencil.jpg",
+  "accent": "gsp_dog_accent.png"
 }

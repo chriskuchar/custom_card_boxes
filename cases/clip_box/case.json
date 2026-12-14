@@ -1,0 +1,17 @@
+{
+  "kind": "clip_box",
+  "name": "Hinged card box with clips and card insert (UNO size)",
+  "source": "https://makerworld.com/en/models/3747538-uno-card-game-storage-box",
+  "designer": "kielnia",
+  "parts": {
+    "lid": "lid.stl",
+    "base": "base.stl",
+    "latch_1": "latch_1.stl",
+    "latch_2": "latch_2.stl",
+    "card_insert": "card_insert.stl"
+  },
+  "panel": {"width": 92.0, "height": 61.0, "radius": 3.0},
+  "lid_panel_min": [4.11, 12.62],
+  "inside": [96.1, 65.1],
+  "notes": "Lid and base print face down; the 92 x 61 mm panel is on that face. Hinge knuckles at the back, two clips at the front, insert holds the cards with 4 corner guides."
+}
