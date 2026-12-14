@@ -1,8 +1,8 @@
 # custom_card_boxes
 
 **Put any graphic on a 3D-printed card box.** Turn a picture or pixel art into a thin 4-colour tile that prints flat
-with no supports and glues onto the lid and the base. The box itself is never modified, so the hinge, the clips
-and the card insert work exactly as designed.
+with no supports and glues onto the lid (and, if you like, under the base too). The box itself is never modified, so
+the hinge, the clips and the card insert work exactly as designed.
 
 <p align="center">
   <img src="examples/output/previews/action_figure_case.gif" width="19%" alt="action figure box">
@@ -16,7 +16,9 @@ and the card insert work exactly as designed.
 
 - **The box:** a hinged card box with two snap clips and a card insert that holds the deck
   ([`cases/clip_box`](cases/clip_box), designed by kielnia). Each example prints all of it: lid, base, 2 clips,
-  insert and the two art tiles.
+  insert and the art tile.
+- **Top only, or top and bottom:** the art goes on the lid by default; `--on both` adds a matching tile under the
+  base.
 - **Any graphic, 4 colours:** black/white art becomes a raised *stencil* tile; paint an accent mask to give part of
   it a 4th colour (the king's crowns, the dog's grass). Pixel art becomes a *block* tile with up to 4 colours,
   random block heights and raised lettering.
@@ -32,9 +34,11 @@ and the card insert work exactly as designed.
 ## The examples
 
 All five use the clip box, and all the artwork is original and **public domain (CC0)**. Each has a ready-to-print
-project: lid, base, both clips, card insert, lid tile and base tile on one plate, colours assigned to AMS slots 1-4.
+project: lid, base, both clips, card insert and the lid tile on one plate, colours assigned to AMS slots 1-4. For
+art on the bottom as well, use `<name>_box_both_project.3mf` from the same folder, which adds a second tile under
+the base.
 
-| | Example | How | AMS slots | Print it |
+| | Example | How | AMS slots | Print it (art on top) |
 |---|---|---|---|---|
 | <img src="examples/output/previews/action_figure_case_top.png" width="220"> | **Action figure**: an original jointed toy hero on a display stand | stencil, red cape from an accent mask | 1 grey box · 2 slate plate · 3 yellow art · 4 red cape | [`action_figure_box_project.3mf`](examples/output/action_figure_box_project.3mf) |
 | <img src="examples/output/previews/basketball_case_top.png" width="220"> | **Basketball player**: mid-dunk with motion lines and a netted hoop | stencil, `--thicken 0.25` for the net | 1 blue box · 2 black plate · 3 white player · 4 orange ball and hoop | [`basketball_box_project.3mf`](examples/output/basketball_box_project.3mf) |
@@ -70,8 +74,8 @@ pip install -r requirements.txt
 # your art on the clip box, with an optional accent colour
 python -m cardtile stencil my_art.png -o out/my_tile --panel cases/clip_box/case.json --rotate 90 \
     --plate-colour "#1a1a1a" --art-colour "#f5f5f5" --accent my_accent.png --accent-colour "#ffc107"
-python -m cardtile project -o my_box.3mf --case cases/clip_box --case-slot 1 --lid-tile out/my_tile --base-tile out/my_tile
-python -m cardtile render  -o out/my_preview --case cases/clip_box --lid-tile out/my_tile --base-tile out/my_tile --video
+python -m cardtile project -o my_box.3mf --case cases/clip_box --case-slot 1 --art out/my_tile
+python -m cardtile render  -o out/my_preview --case cases/clip_box --art out/my_tile --video
 ```
 
 `--rotate 90` turns portrait art to fit the box's 92 x 61 mm landscape panel; leave it out for landscape art. The
@@ -79,7 +83,9 @@ accent mask is a copy of your picture's canvas, black everywhere except white ov
 4th colour. Paint it in any editor.
 
 Open `my_box.3mf` in Bambu Studio or OrcaSlicer, check the filaments in the left panel match your AMS, and slice.
-Print the tiles flat side down with no supports, then glue them onto the lid and under the base (gel CA or epoxy).
+Print the tile flat side down with no supports, then glue it onto the lid (gel CA or epoxy). Add `--on both` to the
+`project` and `render` commands to put the same art under the base too, or use `--lid-tile` and `--base-tile` for
+different art on each.
 
 **Pixel art?** Draw it at about 6 mm per pixel for your panel (16 x 11 for the clip box), with at most 4 colours:
 

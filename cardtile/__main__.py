@@ -35,6 +35,15 @@ def add_panel_args(p):
     g.add_argument("--rotate-panel", action="store_true", help="swap panel width and height (portrait <-> landscape)")
 
 
+def add_art_args(p):
+    g = p.add_argument_group("which pieces get art")
+    g.add_argument("--art", help="tile folder to put on the box")
+    g.add_argument("--on", choices=["top", "both"], default="top",
+                   help="with --art: the lid only (default), or the lid and under the base")
+    g.add_argument("--lid-tile", help="tile for the lid (instead of --art)")
+    g.add_argument("--base-tile", help="tile for under the base; can differ from the lid's")
+
+
 def get_panel(a):
     if a.panel:
         with open(a.panel) as f:
@@ -89,8 +98,17 @@ def cmd_pixel(a):
     write_tile(a.out, a.name, parts, panel, {"kind": "pixel", "source": os.path.basename(a.image), **info})
 
 
+def resolve_art(a):
+    """--art TILE --on top|both is shorthand for --lid-tile TILE (and --base-tile TILE)."""
+    if a.art:
+        a.lid_tile = a.lid_tile or a.art
+        if a.on == "both":
+            a.base_tile = a.base_tile or a.art
+
+
 def cmd_project(a):
     import trimesh
+    resolve_art(a)
     objects = []
     if a.case:
         with open(os.path.join(a.case, "case.json")) as f:
@@ -106,6 +124,7 @@ def cmd_project(a):
 
 
 def cmd_render(a):
+    resolve_art(a)
     if a.case:
         parts = render_mod.assemble_case(a.case, a.lid_tile, a.base_tile, normalise_hex(a.case_colour))
     elif a.tile:
@@ -183,8 +202,7 @@ def main(argv=None):
     j.add_argument("-o", "--out", required=True)
     j.add_argument("--case", help="case folder with a case.json: cases/clip_box, or one written by 'case'")
     j.add_argument("--case-slot", type=int, default=4)
-    j.add_argument("--lid-tile")
-    j.add_argument("--base-tile")
+    add_art_args(j)
     j.add_argument("--tile", action="append", help="extra tile folders")
     j.add_argument("--bed", type=float, default=256.0)
     j.set_defaults(fn=cmd_project)
@@ -192,8 +210,7 @@ def main(argv=None):
     r = sub.add_parser("render", help="preview stills (and an MP4 with --video)")
     r.add_argument("-o", "--out", required=True, help="output prefix, e.g. out/preview")
     r.add_argument("--case")
-    r.add_argument("--lid-tile")
-    r.add_argument("--base-tile")
+    add_art_args(r)
     r.add_argument("--tile", help="render a tile on its own")
     r.add_argument("--case-colour", default="#9e9e9e")
     r.add_argument("--video", action="store_true")

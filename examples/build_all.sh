@@ -38,9 +38,11 @@ $CT pixel $IMG/controller_16x11.png -o $OUT/controller --name controller --panel
     --height "#37474f=2.0" --height "#fafafa=2.4" --height "#e53935=2.4" \
     --overlay $IMG/play_overlay.png --overlay-colour "#fafafa" --overlay-height 2.6
 
-# 2. one plate per design: lid, base, 2 clips, card insert, lid tile, base tile, every part on its AMS slot
+# 2. one plate per design: lid, base, 2 clips, card insert and the tile, every part on its AMS slot.
+#    <name>_box_project.3mf has the art on the lid only; <name>_box_both_project.3mf adds a second tile under the base.
 for t in $EXAMPLES; do
-  $CT project -o $OUT/${t}_box_project.3mf --case $CASE --case-slot 1 --lid-tile $OUT/$t --base-tile $OUT/$t
+  $CT project -o $OUT/${t}_box_project.3mf      --case $CASE --case-slot 1 --art $OUT/$t --on top
+  $CT project -o $OUT/${t}_box_both_project.3mf --case $CASE --case-slot 1 --art $OUT/$t --on both
 done
 
 # 3. previews
@@ -50,7 +52,7 @@ for t in $EXAMPLES; do
   $CT render -o $OUT/previews/${t}_tile --tile $OUT/$t
   extra=""
   [ "$VIDEO" = 1 ] && extra="--video"
-  $CT render -o $OUT/previews/${t}_case --case $CASE --lid-tile $OUT/$t --base-tile $OUT/$t \
+  $CT render -o $OUT/previews/${t}_case --case $CASE --art $OUT/$t --on top \
       --case-colour "${CASE_COLOUR[$t]}" $extra
 done
 

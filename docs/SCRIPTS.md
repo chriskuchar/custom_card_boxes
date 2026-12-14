@@ -19,14 +19,22 @@ pass the folder wherever a case goes:
 
 ```bash
 python -m cardtile stencil art.png -o out/t --panel cases/clip_box/case.json --rotate 90
-python -m cardtile project -o box.3mf --case cases/clip_box --case-slot 1 --lid-tile out/t --base-tile out/t
-python -m cardtile render  -o out/box --case cases/clip_box --lid-tile out/t --base-tile out/t --video
+python -m cardtile project -o box.3mf --case cases/clip_box --case-slot 1 --art out/t
+python -m cardtile render  -o out/box --case cases/clip_box --art out/t --video
 ```
 
 `case.json` holds the panel (92 x 61 mm, 3 mm corners), where it sits on the face-down lid (`lid_panel_min`), and
 the list of parts. `project` puts every part listed (lid, base, `latch_1`, `latch_2`, `card_insert`) on
 `--case-slot`. `render` closes the box by turning the lid over about X onto the base, puts the lid tile on the
-lid's panel and centres the base tile under the base. The clips and insert aren't drawn in the previews.
+lid's panel and centres the base tile (if any) under the base.
+
+Which pieces get art, for both `project` and `render`:
+
+| Option | Result |
+|---|---|
+| `--art out/t` (same as `--on top`) | tile on the lid only (default) |
+| `--art out/t --on both` | the same tile on the lid and under the base |
+| `--lid-tile out/a --base-tile out/b` | different art on each | The clips and insert aren't drawn in the previews.
 
 To add another ready-made box, make a folder with its STLs and a `case.json` with `"kind": "clip_box"`, `parts`,
 `panel` and `lid_panel_min` (the panel's corner in the lid STL's coordinates, measured face down).
@@ -134,7 +142,7 @@ overlay colour. More than four distinct colours stops with an error, because a 4
 ## `project`: one plate, every part already on its AMS slot
 
 ```bash
-python -m cardtile project -o my_box.3mf --case cases/clip_box --case-slot 1 --lid-tile out/t --base-tile out/t
+python -m cardtile project -o my_box.3mf --case cases/clip_box --case-slot 1 --art out/t
 ```
 
 This lays every case part (for the clip box: lid, base, 2 clips, insert) and the tiles out on a 256 mm plate (`--bed 180` for an A1 mini; if it doesn't fit, press
@@ -148,7 +156,7 @@ Each tile folder also has its own `<name>.3mf` with the slots set.
 ## `render`: previews without a GPU
 
 ```bash
-python -m cardtile render -o out/preview --case out/case --lid-tile out/t --base-tile out/t --case-colour "#90a4ae" --video
+python -m cardtile render -o out/preview --case out/case --art out/t --case-colour "#90a4ae" --video
 python -m cardtile render -o out/tile_preview --tile out/t
 ```
 

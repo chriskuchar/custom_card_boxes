@@ -14,5 +14,6 @@ The STLs here are the designer's files, unmodified. If you print it, please boos
 | `card_insert.stl` | card holder that sits in the base | flat |
 
 `case.json` tells the tools where the art goes: a 92 x 61 mm panel with 3 mm corners, on the outside of the lid
-and centred under the base. Tiles glue onto those faces, so the box itself is never changed and the hinge, clips
+and centred under the base. The examples put art on the lid only by default (`--on both` adds the base). Tiles glue
+onto those faces, so the box itself is never changed and the hinge, clips
 and card fit work exactly as designed.

@@ -46,8 +46,9 @@ the bottom of the base.
 3. **Shrink by a margin.** Make the tile 2-3 mm smaller than the flat area on each side, so it doesn't overhang
    rounded edges or chamfers.
 4. **Write down:** panel width x height, corner radius, and whether the case prints that face down.
-5. **Check the height.** The tile adds 2-4 mm. On the lid that's only cosmetic. On the base it's what the box
-   stands on, so keep the base tile's top fairly even (see step 4).
+5. **Top only, or both?** One tile on the lid is the simplest. A second tile under the base is optional. The tile
+   adds 2-4 mm. On the lid that's only cosmetic. Under the base it's what the box stands on, so keep the base
+   tile's top fairly even (see step 4).
 
 > Example: the clip box's lid is about 98 x 67 mm on its flat face, with rounded edges and a raised rim. A 92 x 61 mm
 > panel with **3 mm** corners stays clear of both. The panel is landscape, so portrait art is turned 90°.
@@ -202,5 +203,5 @@ Everything above is one command each with the scripts in this repo. See [SCRIPTS
 ```bash
 python -m cardtile stencil my_art.png --panel cases/clip_box/case.json --rotate 90 -o out/my_tile --thicken 0.2 \
     --accent my_accent.png --accent-colour "#ffc107"
-python -m cardtile project -o my_box.3mf --case cases/clip_box --case-slot 1 --lid-tile out/my_tile --base-tile out/my_tile
+python -m cardtile project -o my_box.3mf --case cases/clip_box --case-slot 1 --art out/my_tile
 ```
