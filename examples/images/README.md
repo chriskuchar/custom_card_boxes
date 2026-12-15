@@ -12,6 +12,7 @@ logo, and is dedicated to the public domain under
 | `king_card_stencil.jpg` | a double-ended king court card | AI image generation |
 | `*_accent.png` | accent masks: white = the art there prints in the 4th colour (crowns, ball and hoop, cape, grass) | drawn in code by `../make_example_images.py` |
 | `controller_16x11.png` | a generic game controller, 16 x 11 pixels, 4 colours | drawn in code by `../make_example_images.py` |
+| `blockquest_16x11.png`, `blockquest_overlay.png` | an original block monster, 16 x 11 pixels, 4 colours, and its "BLOCKQUEST CARDS" lettering | drawn in code by `../make_example_images.py` |
 | `play_overlay.png` | "PLAY" lettering overlay at panel proportions (92 x 61 mm) | drawn in code by `../make_example_images.py` |
 
 The prompt used for every stencil asked for flat solid white shapes on a black background, no grey, no

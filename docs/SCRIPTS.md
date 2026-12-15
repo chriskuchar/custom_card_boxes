@@ -5,7 +5,7 @@ pip install -r requirements.txt
 python -m cardtile <command> --help
 ```
 
-Seven commands: **case**, **stencil**, **pixel**, **inlay**, **texture**, **project** and **render**. Every command writes plain STL files
+Eight commands: **case**, **stencil**, **pixel**, **inlay**, **texture**, **relief**, **project** and **render**. Every command writes plain STL files
 plus JSON describing what it made, so the commands chain together, and you can still use any one of them on its
 own.
 
@@ -209,6 +209,30 @@ colours at 0.2 mm layers. Each change takes very roughly 30-90 seconds plus a pu
 flush settings, so expect several extra hours and 100 g or more of purged filament. The slicer's estimate after
 slicing is the real number. To cut it down, use 2 colours, set *Flush into objects' infill* in the slicer, or print the parts as
 separate plates.
+
+---
+
+## `relief`: raised block texture in the box's own colour
+
+```bash
+python -m cardtile relief -o out/blocky_relief --case cases/clip_box --case-colour "#e53935"
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--parts` | lid,base | which parts get blocks on their side walls |
+| `--cell` | 5 | block size in mm (narrow strips get half-size blocks) |
+| `--levels` | 0.4,0.8,1.2 | how far each block stands out from the wall (random per block) |
+| `--margin` | 2 | keep this far from the hinge knuckles, clip catches and tabs |
+| `--rim` | 1.5 | keep this far from each wall's top and bottom edge |
+| `--underside` | base | parts that also get blocks sunk 0, 0.4 or 0.8 mm into the face on the build plate (`""` for none) |
+| `--seed` | 7 | change it for a different pattern |
+| `--case-slot`, `--case-colour` | 1, grey | the box's filament |
+
+No extra colours and no filament changes: the texture is shape only. The walls print standing up, so each block's
+underside is bevelled at 45° and needs no support; the face on the build plate has to stay flat, so its blocks are
+sunk in instead of raised. The result is a normal case folder: use it with `project`, `render` and `inlay`. Glue a
+pixel tile with random block heights onto the lid (the `blockquest` example) for the full look.
 
 ---
 

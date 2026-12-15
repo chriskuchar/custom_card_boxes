@@ -2,6 +2,7 @@
 
   controller_16x11.png   16 x 11 pixel game controller (generic, no brand), 4 colours, one pixel per block
   play_overlay.png       full-panel lettering overlay: white = raised, black = nothing
+  blockquest_16x11.png   16 x 11 pixel block monster (an original design) on red, with blockquest_overlay.png
   *_accent.png           accent masks for the stencils: white = that part of the art prints in the 4th colour
 """
 import os
@@ -31,11 +32,43 @@ CONTROLLER = [
     "................",
 ]
 
+BLOCKQUEST_PALETTE = {
+    ".": (229, 57, 53),     # red background (textured), same colour as the box
+    "B": (26, 26, 26),      # monster outline black (sunken)
+    "Y": (255, 202, 40),    # eyes yellow
+    "W": (250, 250, 250),   # fangs white
+}
+
+BLOCKQUEST = [              # an original pixel monster: angry brows, yellow eyes, fangs
+    "................",
+    "................",
+    ".BB....BB.......",
+    "..BB..BB........",
+    "..YB..BY........",
+    "..YY..YY........",
+    "................",
+    ".BBBBBBBB.......",
+    ".BWBWWBWB.......",
+    "..BBBBBB........",
+    "................",
+]
+
 FONT = {
     "P": ["XXXX.", "X...X", "X...X", "XXXX.", "X....", "X....", "X...."],
     "L": ["X....", "X....", "X....", "X....", "X....", "X....", "XXXXX"],
     "A": [".XXX.", "X...X", "X...X", "XXXXX", "X...X", "X...X", "X...X"],
     "Y": ["X...X", "X...X", ".X.X.", "..X..", "..X..", "..X..", "..X.."],
+    "B": ["XXXX.", "X...X", "X...X", "XXXX.", "X...X", "X...X", "XXXX."],
+    "O": [".XXX.", "X...X", "X...X", "X...X", "X...X", "X...X", ".XXX."],
+    "C": [".XXXX", "X....", "X....", "X....", "X....", "X....", ".XXXX"],
+    "K": ["X...X", "X..X.", "X.X..", "XX...", "X.X..", "X..X.", "X...X"],
+    "Q": [".XXX.", "X...X", "X...X", "X...X", "X.X.X", "X..X.", ".XX.X"],
+    "U": ["X...X", "X...X", "X...X", "X...X", "X...X", "X...X", ".XXX."],
+    "E": ["XXXXX", "X....", "X....", "XXXX.", "X....", "X....", "XXXXX"],
+    "S": [".XXXX", "X....", "X....", ".XXX.", "....X", "....X", "XXXX."],
+    "T": ["XXXXX", "..X..", "..X..", "..X..", "..X..", "..X..", "..X.."],
+    "R": ["XXXX.", "X...X", "X...X", "XXXX.", "X.X..", "X..X.", "X...X"],
+    "D": ["XXXX.", "X...X", "X...X", "X...X", "X...X", "X...X", "XXXX."],
 }
 
 
@@ -48,25 +81,29 @@ def pixel_image(rows, palette, name):
     img.resize((img.width * 32, img.height * 32), Image.NEAREST).save(os.path.join(HERE, f"{name}_preview.png"))
 
 
-def overlay(text, name, panel_mm=(92.0, 61.0), px_per_mm=10, letter_px_mm=2.6, centre_mm=(46.0, 14.0)):
-    """Lettering laid out at real size on a canvas the same shape as the tile panel."""
+def overlay(lines, name, panel_mm=(92.0, 61.0), px_per_mm=10):
+    """Lettering laid out at real size on a canvas the same shape as the tile panel.
+
+    lines: [(text, letter pixel size in mm, (centre x, centre y) in mm from the panel's bottom-left)]
+    """
     w, h = int(panel_mm[0] * px_per_mm), int(panel_mm[1] * px_per_mm)
     img = Image.new("L", (w, h), 0)
-    step = letter_px_mm * px_per_mm
     grow = 1.0                       # squares overlap slightly so diagonal pixels join
-    width = (len(text) * 6 - 1) * step
-    x0 = centre_mm[0] * px_per_mm - width / 2
-    y0 = h - centre_mm[1] * px_per_mm - 3.5 * step
-    for i, ch in enumerate(text):
-        for r, row in enumerate(FONT[ch]):
-            for c, v in enumerate(row):
-                if v == "X":
-                    x = x0 + (i * 6 + c) * step
-                    y = y0 + r * step
-                    for yy in range(int(y - grow), int(y + step + grow)):
-                        for xx in range(int(x - grow), int(x + step + grow)):
-                            if 0 <= xx < w and 0 <= yy < h:
-                                img.putpixel((xx, yy), 255)
+    for text, letter_px_mm, centre_mm in lines:
+        step = letter_px_mm * px_per_mm
+        width = (len(text) * 6 - 1) * step
+        x0 = centre_mm[0] * px_per_mm - width / 2
+        y0 = h - centre_mm[1] * px_per_mm - 3.5 * step
+        for i, ch in enumerate(text):
+            for r, row in enumerate(FONT[ch]):
+                for c, v in enumerate(row):
+                    if v == "X":
+                        x = x0 + (i * 6 + c) * step
+                        y = y0 + r * step
+                        for yy in range(int(y - grow), int(y + step + grow)):
+                            for xx in range(int(x - grow), int(x + step + grow)):
+                                if 0 <= xx < w and 0 <= yy < h:
+                                    img.putpixel((xx, yy), 255)
     img.save(os.path.join(HERE, f"{name}.png"))
 
 
@@ -120,7 +157,9 @@ def accent_mask(name, shapes):
 if __name__ == "__main__":
     os.makedirs(HERE, exist_ok=True)
     pixel_image(CONTROLLER, CONTROLLER_PALETTE, "controller_16x11")
-    overlay("PLAY", "play_overlay")
+    overlay([("PLAY", 2.6, (46.0, 14.0))], "play_overlay")
+    pixel_image(BLOCKQUEST, BLOCKQUEST_PALETTE, "blockquest_16x11")
+    overlay([("BLOCKQUEST", 1.45, (46.0, 55.0)), ("CARDS", 1.2, (72.0, 27.0))], "blockquest_overlay")
     for name, shapes in ACCENTS.items():
         accent_mask(name, shapes)
     print("wrote", sorted(os.listdir(HERE)))

@@ -6,3 +6,4 @@ venv/
 *.gcode.3mf
 .DS_Store
 examples/output/builtin/
+examples/output/relief/

@@ -152,6 +152,19 @@ def cmd_texture(a):
     print("wrote", os.path.join(a.out, "case.json"))
 
 
+def cmd_relief(a):
+    levels = tuple(float(v) for v in a.levels.split(","))
+    listing, blocks = builtin_mod.relief(a.case, a.out, only=a.parts.split(","), cell=a.cell, levels=levels,
+                                         weights=(1,) * len(levels), margin=a.margin, rim=a.rim, seed=a.seed,
+                                         case_slot=a.case_slot, case_colour=normalise_hex(a.case_colour),
+                                         underside=[p for p in a.underside.split(",") if p])
+    for name, entries in listing.items():
+        note = f", {blocks[name]} raised blocks" if name in blocks else ""
+        print(f"{name}: {len(entries)} colour(s){note}" +
+              ("" if all(e["watertight"] for e in entries) else "  (WARNING: a part is not watertight)"))
+    print("wrote", os.path.join(a.out, "case.json"))
+
+
 def cmd_render(a):
     resolve_art(a)
     if a.case:
@@ -257,6 +270,21 @@ def main(argv=None):
     x.add_argument("--parts", help="comma list of parts to texture (default: all)")
     x.add_argument("--case-slot", type=int, default=1, help="slot of the plain body that gets textured")
     x.set_defaults(fn=cmd_texture)
+
+    e = sub.add_parser("relief", help="raise random-height blocks on the box's flat side walls (one colour)")
+    e.add_argument("-o", "--out", required=True, help="new case folder")
+    e.add_argument("--case", required=True)
+    e.add_argument("--parts", default="lid,base", help="comma list of parts (default: lid,base)")
+    e.add_argument("--cell", type=float, default=5.0, help="block size (mm)")
+    e.add_argument("--levels", default="0.4,0.8,1.2", help="block heights out from the wall (mm)")
+    e.add_argument("--margin", type=float, default=2.0, help="keep this far from hinges, clips and tabs (mm)")
+    e.add_argument("--underside", default="base",
+                   help="parts that also get blocks sunk into the face on the build plate (\"\" for none)")
+    e.add_argument("--rim", type=float, default=1.5, help="keep this far from the wall's edges (mm)")
+    e.add_argument("--seed", type=int, default=7)
+    e.add_argument("--case-slot", type=int, default=1)
+    e.add_argument("--case-colour", default="#9e9e9e")
+    e.set_defaults(fn=cmd_relief)
 
     r = sub.add_parser("render", help="preview stills (and an MP4 with --video)")
     r.add_argument("-o", "--out", required=True, help="output prefix, e.g. out/preview")

@@ -1,0 +1,55 @@
+{
+  "name": "blockquest",
+  "size": [
+    92.0,
+    61.0,
+    3.4000000953674316
+  ],
+  "parts": [
+    {
+      "slot": 1,
+      "colour": "#e53935",
+      "stl": "blockquest_slot1_e53935.stl",
+      "height": 2.5999999046325684,
+      "watertight": true
+    },
+    {
+      "slot": 2,
+      "colour": "#1a1a1a",
+      "stl": "blockquest_slot2_1a1a1a.stl",
+      "height": 3.4000000953674316,
+      "watertight": true
+    },
+    {
+      "slot": 3,
+      "colour": "#ffca28",
+      "stl": "blockquest_slot3_ffca28.stl",
+      "height": 2.799999952316284,
+      "watertight": true
+    },
+    {
+      "slot": 4,
+      "colour": "#fafafa",
+      "stl": "blockquest_slot4_fafafa.stl",
+      "height": 2.799999952316284,
+      "watertight": true
+    }
+  ],
+  "kind": "pixel",
+  "source": "blockquest_16x11.png",
+  "grid": [
+    16,
+    11
+  ],
+  "cell_mm": [
+    5.75,
+    5.545454545454546
+  ],
+  "background": "#e53935",
+  "slots": {
+    "#e53935": 1,
+    "#1a1a1a": 2,
+    "#ffca28": 3,
+    "#fafafa": 4
+  }
+}

@@ -5,14 +5,15 @@ with no supports and glues onto the lid (and, if you like, under the base too). 
 the hinge, the clips and the card insert work exactly as designed.
 
 <p align="center">
-  <img src="examples/output/previews/action_figure_case.gif" width="19%" alt="action figure box">
-  <img src="examples/output/previews/basketball_case.gif" width="19%" alt="basketball box">
-  <img src="examples/output/previews/gsp_dog_case.gif" width="19%" alt="German Shorthaired Pointer box">
-  <img src="examples/output/previews/king_card_case.gif" width="19%" alt="king card box">
-  <img src="examples/output/previews/controller_case.gif" width="19%" alt="game controller box">
+  <img src="examples/output/previews/action_figure_case.gif" width="32%" alt="action figure box">
+  <img src="examples/output/previews/basketball_case.gif" width="32%" alt="basketball box">
+  <img src="examples/output/previews/gsp_dog_case.gif" width="32%" alt="German Shorthaired Pointer box">
+  <img src="examples/output/previews/king_card_case.gif" width="32%" alt="king card box">
+  <img src="examples/output/previews/controller_case.gif" width="32%" alt="game controller box">
+  <img src="examples/output/previews/blockquest_case.gif" width="32%" alt="BLOCKQUEST block monster box">
 </p>
 
-<p align="center"><img src="examples/output/tiles_sheet.png" width="90%" alt="the five example tiles"></p>
+<p align="center"><img src="examples/output/tiles_sheet.png" width="90%" alt="the six example tiles"></p>
 
 - **The box:** a hinged card box with two snap clips and a card insert that holds the deck
   ([`cases/clip_box`](cases/clip_box), designed by kielnia). Each example prints all of it: lid, base, 2 clips,
@@ -20,7 +21,8 @@ the hinge, the clips and the card insert work exactly as designed.
 - **Top only, or top and bottom:** the art goes on the lid by default; `--on both` adds a matching tile under the
   base.
 - **Or built in, no glue:** `inlay` prints the design as the first layers of the face-down lid, flush with its top,
-  in one piece. `texture` turns every part of the box into random coloured cubes, for an all-over block look.
+  in one piece. `relief` raises random-height blocks all over the box's walls (sunk into the bottom), in the box's
+  own colour; `texture` instead splits every part into random coloured cubes.
 - **Any graphic, 4 colours:** black/white art becomes a raised *stencil* tile; paint an accent mask to give part of
   it a 4th colour (the king's crowns, the dog's grass). Pixel art becomes a *block* tile with up to 4 colours,
   random block heights and raised lettering.
@@ -35,7 +37,7 @@ the hinge, the clips and the card insert work exactly as designed.
 
 ## The examples
 
-All five use the clip box, and all the artwork is original and **public domain (CC0)**. Each has a ready-to-print
+All six use the clip box, and all the artwork is original and **public domain (CC0)**. Each has a ready-to-print
 project: lid, base, both clips, card insert and the lid tile on one plate, colours assigned to AMS slots 1-4. For
 art on the bottom as well, use `<name>_box_both_project.3mf` from the same folder, which adds a second tile under
 the base.
@@ -47,6 +49,7 @@ the base.
 | <img src="examples/output/previews/gsp_dog_case_top.png" width="220"> | **German Shorthaired Pointer**: on point in tall grass, birds taking off | stencil, grass mask picked out by line thickness | 1 stone box · 2 liver-brown plate · 3 white dog · 4 green grass | [`gsp_dog_box_project.3mf`](examples/output/gsp_dog_box_project.3mf) |
 | <img src="examples/output/previews/king_card_case_top.png" width="220"> | **King face card**: a double-ended court card with corner indices | stencil, `--thicken 0.2` for the robe pattern | 1 black box · 2 red plate · 3 white art · 4 gold crowns | [`king_card_box_project.3mf`](examples/output/king_card_box_project.3mf) |
 | <img src="examples/output/previews/controller_case_top.png" width="220"> | **Game controller**: 16 x 11 pixel art with raised "PLAY" | pixel blocks + lettering overlay | 1 teal box and background · 2 charcoal · 3 white · 4 red | [`controller_box_project.3mf`](examples/output/controller_box_project.3mf) |
+| <img src="examples/output/previews/blockquest_case_top.png" width="220"> | **BLOCKQUEST**: an original block monster with raised "BLOCKQUEST CARDS", on a box textured all over | pixel blocks + lettering overlay, box from `relief` | 1 red box and background · 2 black · 3 yellow eyes · 4 white fangs | [`blockquest_box_project.3mf`](examples/output/blockquest_box_project.3mf) |
 
 Each example also has its tile on its own (`examples/output/<name>/<name>.3mf` plus one STL per colour), top,
 bottom and top-down previews, and an 8-second turntable video in `examples/output/previews/`.
@@ -54,17 +57,17 @@ bottom and top-down previews, and an 8-second turntable video in `examples/outpu
 **Built-in versions:** `<name>_box_builtin_project.3mf` has no tile. The design is the lid's first 0.6 mm, so it
 prints with the lid, flush and flat, with nothing to glue:
 
-<p align="center"><img src="examples/output/builtin_sheet.png" width="100%" alt="the five examples with the design built into the lid"></p>
+<p align="center"><img src="examples/output/builtin_sheet.png" width="100%" alt="the six examples with the design built into the lid"></p>
 
 <details>
 <summary>The source images and accent masks (examples/images)</summary>
 
-| Action figure | Basketball | GSP | King | Controller |
-|---|---|---|---|---|
-| <img src="examples/images/action_figure_stencil.jpg" width="150"> | <img src="examples/images/basketball_player_stencil.jpg" width="150"> | <img src="examples/images/gsp_dog_stencil.jpg" width="150"> | <img src="examples/images/king_card_stencil.jpg" width="150"> | <img src="examples/images/controller_16x11_preview.png" width="150"> |
-| <img src="examples/images/action_figure_accent.png" width="150"> | <img src="examples/images/basketball_player_accent.png" width="150"> | <img src="examples/images/gsp_dog_accent.png" width="150"> | <img src="examples/images/king_card_accent.png" width="150"> | <img src="examples/images/play_overlay.png" width="150"> |
+| Action figure | Basketball | GSP | King | Controller | BLOCKQUEST |
+|---|---|---|---|---|---|
+| <img src="examples/images/action_figure_stencil.jpg" width="130"> | <img src="examples/images/basketball_player_stencil.jpg" width="130"> | <img src="examples/images/gsp_dog_stencil.jpg" width="130"> | <img src="examples/images/king_card_stencil.jpg" width="130"> | <img src="examples/images/controller_16x11_preview.png" width="130"> | <img src="examples/images/blockquest_16x11_preview.png" width="130"> |
+| <img src="examples/images/action_figure_accent.png" width="130"> | <img src="examples/images/basketball_player_accent.png" width="130"> | <img src="examples/images/gsp_dog_accent.png" width="130"> | <img src="examples/images/king_card_accent.png" width="130"> | <img src="examples/images/play_overlay.png" width="130"> | <img src="examples/images/blockquest_overlay.png" width="130"> |
 
-Second row: the accent masks (white = 4th colour) and the "PLAY" lettering overlay.
+Second row: the accent masks (white = 4th colour) and the lettering overlays.
 
 </details>
 
@@ -111,6 +114,13 @@ python -m cardtile texture -o out/blocky --case out/my_box --cell 4 \
     --colour "#4caf50=1:4" --colour "#8bc34a=3:3" --colour "#2e7d32=4:3"
 ```
 
+**Raised block texture in one colour?** `relief` adds random-height blocks to the walls and sinks them into the
+bottom, with no extra filament changes (the BLOCKQUEST example):
+
+```bash
+python -m cardtile relief -o out/blocky_relief --case cases/clip_box --case-colour "#e53935"
+```
+
 **Pixel art?** Draw it at about 6 mm per pixel for your panel (16 x 11 for the clip box), with at most 4 colours:
 
 ```bash
@@ -131,7 +141,7 @@ Rebuild every example (about 3 minutes on 20 cores): `PY=.venv/bin/python exampl
 
 ## How it works
 
-<p align="center"><img src="examples/output/cases_sheet.png" width="90%" alt="all five boxes"></p>
+<p align="center"><img src="examples/output/cases_sheet.png" width="90%" alt="all six boxes"></p>
 
 ```
    accent / raised art       ▄▄ ▄▄▄   ▄ ▄▄     <- 0.8 mm (stencil) to 2.6 mm (blocks), no supports
@@ -157,7 +167,7 @@ cases/clip_box/      the hinged box: lid, base, 2 clips, card insert, and case.j
 cardtile/            the Python package (python -m cardtile ...)
   stencil.py           B/W image (+ accent mask) -> traced, raised tile in up to 3 colours
   pixel.py             pixel art -> multi-height block tile + lettering overlay
-  builtin.py           inlay (design built into the lid's face) and texture (whole box in coloured cubes)
+  builtin.py           inlay (design built into the lid's face), texture (coloured cubes), relief (raised blocks)
   case.py              simple parametric two-piece case for other card sizes
   geometry.py          extrusion, manifold booleans, find-the-flat-face-of-any-STL
   bambu_3mf.py         3MF writer with per-part AMS slots

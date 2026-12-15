@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the five example tiles for the hinged clip box, a ready-to-slice project 3MF for each, and previews.
+# Builds the six example tiles for the hinged clip box, a ready-to-slice project 3MF for each, and previews.
 #   PY=/path/to/python examples/build_all.sh        (default: python3)
 #   VIDEO=0 examples/build_all.sh                   (skip the MP4s)
 set -euo pipefail
@@ -10,7 +10,7 @@ OUT=examples/output
 IMG=examples/images
 CASE=cases/clip_box
 CT="$PY -m cardtile"
-EXAMPLES="action_figure basketball gsp_dog king_card controller"
+EXAMPLES="action_figure basketball gsp_dog king_card controller blockquest"
 mkdir -p "$OUT"
 
 $PY examples/make_example_images.py
@@ -38,16 +38,25 @@ $CT pixel $IMG/controller_16x11.png -o $OUT/controller --name controller --panel
     --height "#37474f=2.0" --height "#fafafa=2.4" --height "#e53935=2.4" \
     --overlay $IMG/play_overlay.png --overlay-colour "#fafafa" --overlay-height 2.6
 
+# block monster: red textured background, sunken black outline, raised eyes and fangs, black lettering on top.
+# Its box is the relief version: random-height raised blocks on the side walls, all in the red on slot 1.
+$CT pixel $IMG/blockquest_16x11.png -o $OUT/blockquest --name blockquest --panel $CASE/case.json \
+    --slot "#e53935=1" --slot "#1a1a1a=2" --slot "#ffca28=3" --slot "#fafafa=4" \
+    --height "#1a1a1a=0.4" --height "#ffca28=2.0" --height "#fafafa=2.0" \
+    --overlay $IMG/blockquest_overlay.png --overlay-colour "#1a1a1a" --overlay-height 2.6
+$CT relief -o $OUT/relief --case $CASE --case-slot 1 --case-colour "#e53935"
+
 # 2. one plate per design: lid, base, 2 clips, card insert and the tile, every part on its AMS slot.
 #    <name>_box_project.3mf has the art on the lid only; <name>_box_both_project.3mf adds a second tile under the base.
 #    <name>_box_builtin_project.3mf has no tile: the design is the first 0.6 mm of the face-down lid, flush and
 #    printed in one piece (the raised relief becomes flat).
 declare -A CASE_COLOUR=([action_figure]="#90a4ae" [basketball]="#1565c0" [gsp_dog]="#d7ccc8" \
-                        [king_card]="#212121" [controller]="#00897b")
+                        [king_card]="#212121" [controller]="#00897b" [blockquest]="#e53935")
+box() { [ "$1" = blockquest ] && echo $OUT/relief || echo $CASE; }
 for t in $EXAMPLES; do
-  $CT project -o $OUT/${t}_box_project.3mf      --case $CASE --case-slot 1 --art $OUT/$t --on top
-  $CT project -o $OUT/${t}_box_both_project.3mf --case $CASE --case-slot 1 --art $OUT/$t --on both
-  $CT inlay   -o $OUT/builtin/$t --case $CASE --case-slot 1 --case-colour "${CASE_COLOUR[$t]}" --art $OUT/$t
+  $CT project -o $OUT/${t}_box_project.3mf      --case $(box $t) --case-slot 1 --art $OUT/$t --on top
+  $CT project -o $OUT/${t}_box_both_project.3mf --case $(box $t) --case-slot 1 --art $OUT/$t --on both
+  $CT inlay   -o $OUT/builtin/$t --case $(box $t) --case-slot 1 --case-colour "${CASE_COLOUR[$t]}" --art $OUT/$t
   $CT project -o $OUT/${t}_box_builtin_project.3mf --case $OUT/builtin/$t
 done
 
@@ -57,7 +66,7 @@ for t in $EXAMPLES; do
   $CT render -o $OUT/previews/${t}_tile --tile $OUT/$t
   extra=""
   [ "$VIDEO" = 1 ] && extra="--video"
-  $CT render -o $OUT/previews/${t}_case --case $CASE --art $OUT/$t --on top \
+  $CT render -o $OUT/previews/${t}_case --case $(box $t) --art $OUT/$t --on top \
       --case-colour "${CASE_COLOUR[$t]}" $extra
 done
 

@@ -162,6 +162,171 @@ def _merge_slots(pieces):
     return [(union(ms), slot, colour) for slot, (colour, ms) in sorted(by.items())]
 
 
+# ---------------------------------------------------------------- raised blocks on the side walls
+
+def relief(case_dir, out_dir, only=("lid", "base"), cell=5.0, levels=(0.4, 0.8, 1.2), weights=(3, 4, 3),
+           margin=2.0, rim=1.5, seed=7, case_slot=1, case_colour="#9e9e9e", underside=("base",),
+           under_levels=(0.0, 0.4, 0.8)):
+    """Raise random-height square blocks on the flat outer walls, in the box's own colour.
+
+    The walls print standing up, so each block's underside is bevelled at 45 degrees and needs no support.
+    Blocks stay `margin` mm away from anything that sticks out of a wall (hinge knuckles, clip catches) and
+    `rim` mm away from the wall's top and bottom, so the hinge, clips and the closing edges are untouched.
+    Parts in `underside` also get the blocks sunk into the face on the build plate (it has to stay flat).
+    """
+    info = load_case(case_dir)
+    parts = case_parts(case_dir, case_slot, case_colour)
+    rng = np.random.default_rng(seed)
+    p = np.array(weights, float) / sum(weights)
+    report = {}
+    for name in only:
+        pieces = parts[name]
+        body = [i for i, (_, s, _) in enumerate(pieces) if s == case_slot]
+        whole = union([m for m, _, _ in pieces])
+        blocks = []
+        for wall in _walls(whole, cell, margin, rim):
+            for t0, t1, z0, z1 in wall["cells"]:
+                blocks.append(_block(wall, t0, t1, z0, z1, float(rng.choice(levels, p=p))))
+        i = body[0]
+        mesh, slot, colour = pieces[i]
+        acc = _to_manifold(mesh)
+        if blocks:
+            acc = mf.Manifold.batch_boolean([acc] + [_to_manifold(b) for b in blocks], mf.OpType.Add)
+        under = _underside(whole, cell, 2.0, under_levels, (1,) * len(under_levels), rng) \
+            if name in underside else []
+        if under:
+            acc = mf.Manifold.batch_boolean([acc] + [_to_manifold(c) for c in under], mf.OpType.Subtract)
+        pieces[i] = (_from_manifold(acc), slot, colour)
+        report[name] = len(blocks)
+    info = dict(info, relief={"cell": cell, "levels": list(levels), "margin": margin, "seed": seed,
+                              "underside": list(underside)})
+    return _write_case(out_dir, case_dir, info, parts), report
+
+
+def _walls(mesh, cell, margin, rim, step=0.25):
+    """Find the four flat outer walls of a box-shaped part and the cells on each that can take a block."""
+    lo, hi = mesh.bounds
+    zs = np.arange(lo[2] + step / 2, hi[2], step)
+    sections = []
+    for z in zs:
+        sec = mesh.section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1])
+        if sec is None:
+            sections.append(None)
+            continue
+        flat, _ = sec.to_2D(to_2D=np.eye(4))
+        sections.append(unary_union(flat.polygons_full).buffer(0))
+    # the walls' outer faces: the extreme of the section through the middle of the part, at mid height
+    mid = sections[len(zs) // 2]
+    cx, cy = (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2
+    from shapely.geometry import LineString
+    xb = mid.intersection(LineString([(lo[0] - 1, cy), (hi[0] + 1, cy)])).bounds
+    yb = mid.intersection(LineString([(cx, lo[1] - 1), (cx, hi[1] + 1)])).bounds
+    walls = [  # outward normal, tangent, position of the face, range along it
+        {"n": (-1, 0), "t": (0, 1), "c": xb[0], "range": (lo[1], hi[1])},
+        {"n": (1, 0), "t": (0, 1), "c": xb[2], "range": (lo[1], hi[1])},
+        {"n": (0, -1), "t": (1, 0), "c": yb[1], "range": (lo[0], hi[0])},
+        {"n": (0, 1), "t": (1, 0), "c": yb[3], "range": (lo[0], hi[0])},
+    ]
+    for w in walls:
+        ts = np.arange(w["range"][0], w["range"][1], step)
+        n, t = np.array(w["n"], float), np.array(w["t"], float)
+        on_wall = np.zeros((len(zs), len(ts)), bool)
+        sticks_out = np.zeros_like(on_wall)
+        for k, g in enumerate(sections):
+            if g is None:
+                continue
+            base = w["c"] * np.abs(n)[None, :] + ts[:, None] * t[None, :]
+            inside = base - 0.15 * n
+            outside = base + 0.8 * n
+            on_wall[k] = shapely.contains_xy(g, inside[:, 0], inside[:, 1]) & \
+                ~shapely.contains_xy(g, (base + 0.15 * n)[:, 0], (base + 0.15 * n)[:, 1])
+            sticks_out[k] = shapely.contains_xy(g, outside[:, 0], outside[:, 1])
+        from scipy import ndimage
+        # clear wall: at least `rim` from the wall's edges and `margin` from anything sticking out
+        clear = ndimage.binary_erosion(on_wall, iterations=int(np.ceil(rim / step)), border_value=0)
+        ok = clear & ~ndimage.binary_dilation(sticks_out, iterations=int(np.ceil(margin / step)))
+        # cells: fixed size grid over the wall, keep those entirely on clear wall
+        cols = np.where(ok.any(0))[0]
+        rows = np.where(ok.any(1))[0]
+        w["cells"] = []
+        if not len(cols) or not len(rows):
+            continue
+        t_lo, t_hi = ts[cols[0]], ts[cols[-1]]
+        z_lo, z_hi = zs[rows[0]], zs[rows[-1]]
+        nt = max(int((t_hi - t_lo) // cell), 1)
+        nz = max(int((z_hi - z_lo) // cell), 1)
+        ct, cz = (t_hi - t_lo) / nt, (z_hi - z_lo) / nz
+
+        def clear_cell(a0, a1, b0, b1):
+            ti = (ts >= a0) & (ts <= a1)
+            zi = (zs >= b0) & (zs <= b1)
+            return ti.any() and zi.any() and ok[np.ix_(zi, ti)].all()
+
+        # whole cells first; where a whole cell doesn't fit (narrow strips between tabs), its clear quarters
+        for i in range(nt):
+            for j in range(nz):
+                a0, b0 = t_lo + i * ct, z_lo + j * cz
+                if clear_cell(a0, a0 + ct, b0, b0 + cz):
+                    w["cells"].append((a0, a0 + ct, b0, b0 + cz))
+                    continue
+                for qa in (a0, a0 + ct / 2):
+                    for qb in (b0, b0 + cz / 2):
+                        if clear_cell(qa, qa + ct / 2, qb, qb + cz / 2):
+                            w["cells"].append((qa, qa + ct / 2, qb, qb + cz / 2))
+    return walls
+
+
+def _underside(mesh, cell, rim, levels, weights, rng):
+    """Sunken blocks on the face that sits on the build plate: random depths in square cells, the outer `rim`
+    left flat. Returned as cutters, nested so deeper cells sit inside shallower ones (no coplanar overlaps)."""
+    from shapely.geometry import box as sbox
+    sec = mesh.section(plane_origin=[0, 0, mesh.bounds[0][2] + 0.1], plane_normal=[0, 0, 1])
+    if sec is None:
+        return []
+    flat, _ = sec.to_2D(to_2D=np.eye(4))
+    shape = unary_union(flat.polygons_full).buffer(0)
+    foot = max(getattr(shape, "geoms", [shape]), key=lambda g: g.area)
+    inner = foot.buffer(-rim)
+    x0, y0, x1, y1 = inner.bounds
+    nx, ny = max(int((x1 - x0) // cell), 1), max(int((y1 - y0) // cell), 1)
+    cx, cy = (x1 - x0) / nx, (y1 - y0) / ny
+    p = np.array(weights, float) / sum(weights)
+    depth = {}
+    for i in range(nx):
+        for j in range(ny):
+            sq = sbox(x0 + i * cx, y0 + j * cy, x0 + (i + 1) * cx, y0 + (j + 1) * cy)
+            if inner.contains(sq):
+                depth[(i, j)] = (sq, float(rng.choice(levels, p=p)))
+    z0 = mesh.bounds[0][2]
+    cutters = []
+    for k, d in enumerate(sorted(set(levels))):
+        if d <= 0:
+            continue
+        region = unary_union([sq for sq, dd in depth.values() if dd >= d]).buffer(-0.02 * k, join_style=2)
+        for poly in getattr(region, "geoms", [region]):
+            if poly.is_empty:
+                continue
+            c = trimesh.creation.extrude_polygon(poly, d + 0.5)
+            c.apply_translation([0, 0, z0 - 0.5])
+            cutters.append(c)
+    return cutters
+
+
+def _block(wall, t0, t1, z0, z1, depth):
+    """One block on a wall: `depth` mm proud, its underside bevelled at 45 degrees (prints without support)."""
+    from shapely.geometry import Polygon
+    d = min(depth, (z1 - z0) * 0.6)
+    profile = Polygon([(-0.3, z0), (0, z0), (d, z0 + d), (d, z1), (-0.3, z1)])   # (out from the wall, z)
+    m = trimesh.creation.extrude_polygon(profile, t1 - t0)                       # X = out, Y = z, Z = along
+    n = np.array([*wall["n"], 0.0])
+    t = np.array([*wall["t"], 0.0])
+    M = np.eye(4)
+    M[:3, 0], M[:3, 1], M[:3, 2] = n, [0, 0, 1], t
+    M[:3, 3] = wall["c"] * np.abs(n) + t0 * t
+    m.apply_transform(M)          # trimesh fixes the winding itself when M is a reflection
+    return m
+
+
 # ---------------------------------------------------------------- block texture on every face
 
 def texture(case_dir, out_dir, palette, cell=4.0, seed=3, only=None, case_slot=1, case_colour="#9e9e9e"):
