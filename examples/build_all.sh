@@ -56,7 +56,14 @@ box() { [ "$1" = blockquest ] && echo $OUT/relief || echo $CASE; }
 for t in $EXAMPLES; do
   $CT project -o $OUT/${t}_box_project.3mf      --case $(box $t) --case-slot 1 --art $OUT/$t --on top
   $CT project -o $OUT/${t}_box_both_project.3mf --case $(box $t) --case-slot 1 --art $OUT/$t --on both
-  $CT inlay   -o $OUT/builtin/$t --case $(box $t) --case-slot 1 --case-colour "${CASE_COLOUR[$t]}" --art $OUT/$t
+  if [ "$t" = blockquest ]; then
+    # built in, then textured: the background sinks in random blocks on the tile's grid, the design stays flush
+    $CT inlay  -o $OUT/builtin/${t}_flat --case $CASE --case-slot 1 --case-colour "${CASE_COLOUR[$t]}" --art $OUT/$t
+    $CT relief -o $OUT/builtin/$t --case $OUT/builtin/${t}_flat --case-slot 1 --case-colour "${CASE_COLOUR[$t]}" \
+        --underside lid,base
+  else
+    $CT inlay -o $OUT/builtin/$t --case $CASE --case-slot 1 --case-colour "${CASE_COLOUR[$t]}" --art $OUT/$t
+  fi
   $CT project -o $OUT/${t}_box_builtin_project.3mf --case $OUT/builtin/$t
 done
 

@@ -166,13 +166,15 @@ def _merge_slots(pieces):
 
 def relief(case_dir, out_dir, only=("lid", "base"), cell=5.0, levels=(0.4, 0.8, 1.2), weights=(3, 4, 3),
            margin=2.0, rim=1.5, seed=7, case_slot=1, case_colour="#9e9e9e", underside=("base",),
-           under_levels=(0.0, 0.4, 0.8)):
+           under_levels=(0.0, 0.4, 0.8), lid_levels=(0.0, 0.5, 1.0), lid_grid=(16, 11)):
     """Raise random-height square blocks on the flat outer walls, in the box's own colour.
 
     The walls print standing up, so each block's underside is bevelled at 45 degrees and needs no support.
     Blocks stay `margin` mm away from anything that sticks out of a wall (hinge knuckles, clip catches) and
     `rim` mm away from the wall's top and bottom, so the hinge, clips and the closing edges are untouched.
-    Parts in `underside` also get the blocks sunk into the face on the build plate (it has to stay flat).
+    Parts in `underside` also get the blocks sunk into the face on the build plate (it has to stay flat). On the
+    lid they follow the panel's `lid_grid` (the pixel tile's blocks) and only the box-colour body is cut, so on a
+    built-in lid the design stays flush and the background sinks around it.
     """
     info = load_case(case_dir)
     parts = case_parts(case_dir, case_slot, case_colour)
@@ -192,8 +194,13 @@ def relief(case_dir, out_dir, only=("lid", "base"), cell=5.0, levels=(0.4, 0.8, 
         acc = _to_manifold(mesh)
         if blocks:
             acc = mf.Manifold.batch_boolean([acc] + [_to_manifold(b) for b in blocks], mf.OpType.Add)
-        under = _underside(whole, cell, 2.0, under_levels, (1,) * len(under_levels), rng) \
-            if name in underside else []
+        under = []
+        if name in underside and name == "lid" and "lid_panel_min" in info:
+            pw, ph = info["panel"]["width"], info["panel"]["height"]
+            grid = (*info["lid_panel_min"], pw, ph, *lid_grid)
+            under = _underside(whole, cell, 1.0, lid_levels, (1,) * len(lid_levels), rng, grid=grid)
+        elif name in underside:
+            under = _underside(whole, cell, 2.0, under_levels, (1,) * len(under_levels), rng)
         if under:
             acc = mf.Manifold.batch_boolean([acc] + [_to_manifold(c) for c in under], mf.OpType.Subtract)
         pieces[i] = (_from_manifold(acc), slot, colour)
@@ -276,9 +283,10 @@ def _walls(mesh, cell, margin, rim, step=0.25):
     return walls
 
 
-def _underside(mesh, cell, rim, levels, weights, rng):
+def _underside(mesh, cell, rim, levels, weights, rng, grid=None):
     """Sunken blocks on the face that sits on the build plate: random depths in square cells, the outer `rim`
-    left flat. Returned as cutters, nested so deeper cells sit inside shallower ones (no coplanar overlaps)."""
+    left flat. Returned as cutters, nested so deeper cells sit inside shallower ones (no coplanar overlaps).
+    grid=(x0, y0, w, h, nx, ny) lays the cells on that panel grid instead (to match a pixel tile's blocks)."""
     from shapely.geometry import box as sbox
     sec = mesh.section(plane_origin=[0, 0, mesh.bounds[0][2] + 0.1], plane_normal=[0, 0, 1])
     if sec is None:
@@ -287,16 +295,25 @@ def _underside(mesh, cell, rim, levels, weights, rng):
     shape = unary_union(flat.polygons_full).buffer(0)
     foot = max(getattr(shape, "geoms", [shape]), key=lambda g: g.area)
     inner = foot.buffer(-rim)
-    x0, y0, x1, y1 = inner.bounds
-    nx, ny = max(int((x1 - x0) // cell), 1), max(int((y1 - y0) // cell), 1)
-    cx, cy = (x1 - x0) / nx, (y1 - y0) / ny
+    if grid:
+        x0, y0, w, h, nx, ny = grid
+        cx, cy = w / nx, h / ny
+    else:
+        x0, y0, x1, y1 = inner.bounds
+        nx, ny = max(int((x1 - x0) // cell), 1), max(int((y1 - y0) // cell), 1)
+        cx, cy = (x1 - x0) / nx, (y1 - y0) / ny
     p = np.array(weights, float) / sum(weights)
     depth = {}
     for i in range(nx):
         for j in range(ny):
             sq = sbox(x0 + i * cx, y0 + j * cy, x0 + (i + 1) * cx, y0 + (j + 1) * cy)
-            if inner.contains(sq):
-                depth[(i, j)] = (sq, float(rng.choice(levels, p=p)))
+            if grid:
+                sq = sq.intersection(inner)
+                if sq.area < 0.3 * cx * cy:
+                    continue
+            elif not inner.contains(sq):
+                continue
+            depth[(i, j)] = (sq, float(rng.choice(levels, p=p)))
     z0 = mesh.bounds[0][2]
     cutters = []
     for k, d in enumerate(sorted(set(levels))):

@@ -234,6 +234,15 @@ underside is bevelled at 45° and needs no support; the face on the build plate 
 sunk in instead of raised. The result is a normal case folder: use it with `project`, `render` and `inlay`. Glue a
 pixel tile with random block heights onto the lid (the `blockquest` example) for the full look.
 
+**Textured and built in, no glue:** `inlay` first, then `relief` on that folder with `--underside lid,base`. The lid
+face prints on the plate, so its blocks are sunk 0, 0.5 or 1.0 mm on the panel's 16 x 11 grid (the pixel tile's
+blocks). Only the box colour is cut, so the design stays flush and the background sinks around it:
+
+```bash
+python -m cardtile inlay  -o out/flat --case cases/clip_box --case-colour "#e53935" --art out/my_pixel_tile
+python -m cardtile relief -o out/textured --case out/flat --case-colour "#e53935" --underside lid,base
+```
+
 ---
 
 ## `render`: previews without a GPU
