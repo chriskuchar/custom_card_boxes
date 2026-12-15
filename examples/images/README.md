@@ -14,7 +14,7 @@ logo, and is dedicated to the public domain under
 | `controller_16x11.png` | a generic game controller, 16 x 11 pixels, 4 colours | drawn in code by `../make_example_images.py` |
 | `dos_stencil.png`, `dos_accent.png` | logo for a made-up card game "DOS": a fan of two cards and a starburst, drawn at the clip box panel size | drawn in code by `../make_example_images.py` (DejaVu Sans Bold lettering) |
 | `hopscotch_bo_stencil.png`, `hopscotch_bo_accent.png` | logo for a made-up card game "HOPSCOTCH-BO": a chalk hopscotch court and a hopping stick figure | drawn in code by `../make_example_images.py` (Purisa Bold lettering, from the TLWG fonts) |
-| `blockquest_16x11.png`, `blockquest_overlay.png` | an original block monster, 16 x 11 pixels, 4 colours, and its "BLOCKQUEST CARDS" lettering | drawn in code by `../make_example_images.py` |
+| `blockquest_16x11.png`, `blockquest_16x11_colours.png`, `blockquest_overlay.png` | an original block monster, 16 x 11 pixels. The plain file keeps a red background; the colours file gives every background square one of the four colours. Plus the "BLOCKQUEST CARDS" lettering | drawn in code by `../make_example_images.py` |
 | `play_overlay.png` | "PLAY" lettering overlay at panel proportions (92 x 61 mm) | drawn in code by `../make_example_images.py` |
 
 The prompt used for every stencil asked for flat solid white shapes on a black background, no grey, no

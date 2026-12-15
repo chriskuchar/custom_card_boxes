@@ -81,6 +81,21 @@ def pixel_image(rows, palette, name):
     img.resize((img.width * 32, img.height * 32), Image.NEAREST).save(os.path.join(HERE, f"{name}_preview.png"))
 
 
+def coloured_squares(rows, palette, name, seed=4):
+    """The same picture, with every background square one of the four colours. The monster squares stay."""
+    import random
+    rng = random.Random(seed)
+    shades = [".", "B", "Y", "W"]
+    img = Image.new("RGB", (len(rows[0]), len(rows)))
+    for r, row in enumerate(rows):
+        for c, ch in enumerate(row):
+            if ch == ".":
+                ch = rng.choices(shades, weights=[5, 2, 2, 1])[0]
+            img.putpixel((c, r), palette[ch])
+    img.save(os.path.join(HERE, f"{name}.png"))
+    img.resize((img.width * 32, img.height * 32), Image.NEAREST).save(os.path.join(HERE, f"{name}_preview.png"))
+
+
 def overlay(lines, name, panel_mm=(92.0, 61.0), px_per_mm=10):
     """Lettering laid out at real size on a canvas the same shape as the tile panel.
 
@@ -277,6 +292,7 @@ if __name__ == "__main__":
     pixel_image(CONTROLLER, CONTROLLER_PALETTE, "controller_16x11")
     overlay([("PLAY", 2.6, (46.0, 14.0))], "play_overlay")
     pixel_image(BLOCKQUEST, BLOCKQUEST_PALETTE, "blockquest_16x11")
+    coloured_squares(BLOCKQUEST, BLOCKQUEST_PALETTE, "blockquest_16x11_colours")
     overlay([("BLOCKQUEST", 1.45, (46.0, 55.0)), ("CARDS", 1.2, (72.0, 27.0))], "blockquest_overlay")
     for name, shapes in ACCENTS.items():
         accent_mask(name, shapes)

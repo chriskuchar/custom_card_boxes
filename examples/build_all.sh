@@ -55,6 +55,12 @@ $CT pixel $IMG/blockquest_16x11.png -o $OUT/blockquest --name blockquest --panel
     --slot "#e53935=1" --slot "#1a1a1a=2" --slot "#ffca28=3" --slot "#fafafa=4" \
     --height "#1a1a1a=0.4" --height "#ffca28=2.0" --height "#fafafa=2.0" \
     --overlay $IMG/blockquest_overlay.png --overlay-colour "#1a1a1a" --overlay-height 2.6
+# the four-colour box glues this on the lid, so the top squares are coloured too, not a solid red field
+$CT pixel $IMG/blockquest_16x11_colours.png -o $OUT/blockquest_colours --name blockquest_colours \
+    --panel $CASE/case.json \
+    --slot "#e53935=1" --slot "#1a1a1a=2" --slot "#ffca28=3" --slot "#fafafa=4" \
+    --height "#1a1a1a=0.4" --height "#ffca28=2.0" --height "#fafafa=2.0" \
+    --overlay $IMG/blockquest_overlay.png --overlay-colour "#1a1a1a" --overlay-height 2.6
 $CT relief -o $OUT/relief --case $CASE --case-slot 1 --case-colour "#e53935"
 $CT relief -o $OUT/blockquest_box --case $CASE --case-slot 1 --case-colour "#e53935" \
     --colour "#e53935=1:5" --colour "#1a1a1a=2:2" --colour "#ffca28=3:2" --colour "#fafafa=4:1"
@@ -67,9 +73,10 @@ declare -A CASE_COLOUR=([action_figure]="#90a4ae" [basketball]="#1565c0" [gsp_do
                         [king_card]="#212121" [controller]="#00897b" [blockquest]="#e53935" \
                         [dos]="#ffd600" [hopscotch_bo]="#26a69a")
 box() { [ "$1" = blockquest ] && echo $OUT/blockquest_box || echo $CASE; }
+art() { [ "$1" = blockquest ] && echo $OUT/blockquest_colours || echo $OUT/$1; }
 for t in $EXAMPLES; do
-  $CT project -o $OUT/${t}_box_project.3mf      --case $(box $t) --case-slot 1 --art $OUT/$t --on top
-  $CT project -o $OUT/${t}_box_both_project.3mf --case $(box $t) --case-slot 1 --art $OUT/$t --on both
+  $CT project -o $OUT/${t}_box_project.3mf      --case $(box $t) --case-slot 1 --art $(art $t) --on top
+  $CT project -o $OUT/${t}_box_both_project.3mf --case $(box $t) --case-slot 1 --art $(art $t) --on both
   if [ "$t" = blockquest ]; then
     # built in: the design stays flush, and each sunken background square takes one of the tile's colours
     $CT inlay  -o $OUT/builtin/${t}_flat --case $CASE --case-slot 1 --case-colour "${CASE_COLOUR[$t]}" --art $OUT/$t
@@ -88,7 +95,7 @@ for t in $EXAMPLES; do
   $CT render -o $OUT/previews/${t}_tile --tile $OUT/$t
   extra=""
   [ "$VIDEO" = 1 ] && extra="--video"
-  $CT render -o $OUT/previews/${t}_case --case $(box $t) --art $OUT/$t --on top \
+  $CT render -o $OUT/previews/${t}_case --case $(box $t) --art $(art $t) --on top \
       --case-colour "${CASE_COLOUR[$t]}" $extra
 done
 
