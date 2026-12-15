@@ -1,5 +1,24 @@
 # custom_card_boxes
 
+## Download a ready-to-print box
+
+Each file is one plate with the whole box (lid, base, 2 clips, card insert) and the art, every part already on its
+AMS slot. Open it in Bambu Studio or OrcaSlicer, check the filaments match your AMS, and slice.
+
+| | Box | Art glued on top | Art on top and bottom | Built in, no glue |
+|---|---|---|---|---|
+| <img src="examples/output/previews/action_figure_case_top.png" width="140"> | **Action figure** | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/action_figure_box_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/action_figure_box_both_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/action_figure_box_builtin_project.3mf) |
+| <img src="examples/output/previews/basketball_case_top.png" width="140"> | **Basketball player** | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/basketball_box_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/basketball_box_both_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/basketball_box_builtin_project.3mf) |
+| <img src="examples/output/previews/gsp_dog_case_top.png" width="140"> | **German Shorthaired Pointer** | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/gsp_dog_box_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/gsp_dog_box_both_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/gsp_dog_box_builtin_project.3mf) |
+| <img src="examples/output/previews/king_card_case_top.png" width="140"> | **King face card** | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/king_card_box_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/king_card_box_both_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/king_card_box_builtin_project.3mf) |
+| <img src="examples/output/previews/controller_case_top.png" width="140"> | **Game controller** | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/controller_box_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/controller_box_both_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/controller_box_builtin_project.3mf) |
+| <img src="examples/output/previews/blockquest_case_top.png" width="140"> | **BLOCKQUEST** (block texture all over) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/blockquest_box_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/blockquest_box_both_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/blockquest_box_builtin_project.3mf) |
+
+Glued tiles print flat with no supports; glue them on with gel CA or epoxy. Built-in boxes print the design as the
+lid's first layers, so there's nothing to glue. Want your own picture instead? Read on.
+
+---
+
 **Put any graphic on a 3D-printed card box.** Turn a picture or pixel art into a thin 4-colour tile that prints flat
 with no supports and glues onto the lid (and, if you like, under the base too). The box itself is never modified, so
 the hinge, the clips and the card insert work exactly as designed.
