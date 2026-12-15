@@ -7,6 +7,13 @@
   ],
   "parts": [
     {
+      "slot": 1,
+      "colour": "#ffd600",
+      "stl": "dos_slot1_ffd600.stl",
+      "height": 1.4500000476837158,
+      "watertight": true
+    },
+    {
       "slot": 2,
       "colour": "#0d47a1",
       "stl": "dos_slot2_0d47a1.stl",
@@ -30,5 +37,6 @@
   ],
   "kind": "stencil",
   "source": "dos_stencil.png",
-  "accent": "dos_accent.png"
+  "accent": "dos_accent.png",
+  "cards": "back yellow, front orange"
 }

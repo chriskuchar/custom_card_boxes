@@ -36,6 +36,8 @@ $CT stencil $IMG/king_card_stencil.jpg         -o $OUT/king_card     --name king
 $CT stencil $IMG/dos_stencil.png          -o $OUT/dos          --name dos          --panel $CASE/case.json \
     --no-crop --mode stretch --margin 0 --plate-colour "#0d47a1" --art-colour "#fafafa" \
     --accent $IMG/dos_accent.png --accent-colour "#ff6d00"
+# the two "2" cards get different faces: back card yellow (the box colour), front card orange (the starburst)
+$PY examples/color_dos_cards.py
 $CT stencil $IMG/hopscotch_bo_stencil.png -o $OUT/hopscotch_bo --name hopscotch_bo --panel $CASE/case.json \
     --no-crop --mode stretch --margin 0 --plate-colour "#37474f" --art-colour "#fafafa" \
     --accent $IMG/hopscotch_bo_accent.png --accent-colour "#f06292"
@@ -47,12 +49,15 @@ $CT pixel $IMG/controller_16x11.png -o $OUT/controller --name controller --panel
     --overlay $IMG/play_overlay.png --overlay-colour "#fafafa" --overlay-height 2.6
 
 # block monster: red textured background, sunken black outline, raised eyes and fangs, black lettering on top.
-# Its box is the relief version: random-height raised blocks on the side walls, all in the red on slot 1.
+# relief with no --colour is one red. The BLOCKQUEST box passes the tile's four colours, and each raised
+# or sunken square is exactly one of them (the hinges and clips stay red).
 $CT pixel $IMG/blockquest_16x11.png -o $OUT/blockquest --name blockquest --panel $CASE/case.json \
     --slot "#e53935=1" --slot "#1a1a1a=2" --slot "#ffca28=3" --slot "#fafafa=4" \
     --height "#1a1a1a=0.4" --height "#ffca28=2.0" --height "#fafafa=2.0" \
     --overlay $IMG/blockquest_overlay.png --overlay-colour "#1a1a1a" --overlay-height 2.6
 $CT relief -o $OUT/relief --case $CASE --case-slot 1 --case-colour "#e53935"
+$CT relief -o $OUT/blockquest_box --case $CASE --case-slot 1 --case-colour "#e53935" \
+    --colour "#e53935=1:5" --colour "#1a1a1a=2:2" --colour "#ffca28=3:2" --colour "#fafafa=4:1"
 
 # 2. one plate per design: lid, base, 2 clips, card insert and the tile, every part on its AMS slot.
 #    <name>_box_project.3mf has the art on the lid only; <name>_box_both_project.3mf adds a second tile under the base.
@@ -61,15 +66,16 @@ $CT relief -o $OUT/relief --case $CASE --case-slot 1 --case-colour "#e53935"
 declare -A CASE_COLOUR=([action_figure]="#90a4ae" [basketball]="#1565c0" [gsp_dog]="#d7ccc8" \
                         [king_card]="#212121" [controller]="#00897b" [blockquest]="#e53935" \
                         [dos]="#ffd600" [hopscotch_bo]="#26a69a")
-box() { [ "$1" = blockquest ] && echo $OUT/relief || echo $CASE; }
+box() { [ "$1" = blockquest ] && echo $OUT/blockquest_box || echo $CASE; }
 for t in $EXAMPLES; do
   $CT project -o $OUT/${t}_box_project.3mf      --case $(box $t) --case-slot 1 --art $OUT/$t --on top
   $CT project -o $OUT/${t}_box_both_project.3mf --case $(box $t) --case-slot 1 --art $OUT/$t --on both
   if [ "$t" = blockquest ]; then
-    # built in, then textured: the background sinks in random blocks on the tile's grid, the design stays flush
+    # built in: the design stays flush, and each sunken background square takes one of the tile's colours
     $CT inlay  -o $OUT/builtin/${t}_flat --case $CASE --case-slot 1 --case-colour "${CASE_COLOUR[$t]}" --art $OUT/$t
     $CT relief -o $OUT/builtin/$t --case $OUT/builtin/${t}_flat --case-slot 1 --case-colour "${CASE_COLOUR[$t]}" \
-        --underside lid,base
+        --underside lid,base \
+        --colour "#e53935=1:5" --colour "#1a1a1a=2:2" --colour "#ffca28=3:2" --colour "#fafafa=4:1"
   else
     $CT inlay -o $OUT/builtin/$t --case $CASE --case-slot 1 --case-colour "${CASE_COLOUR[$t]}" --art $OUT/$t
   fi
@@ -85,6 +91,18 @@ for t in $EXAMPLES; do
   $CT render -o $OUT/previews/${t}_case --case $(box $t) --art $OUT/$t --on top \
       --case-colour "${CASE_COLOUR[$t]}" $extra
 done
+
+# BLOCKQUEST once more in a single colour, so the gallery has both
+$CT project -o $OUT/blockquest_single_box_project.3mf --case $OUT/relief --case-slot 1 --art $OUT/blockquest --on top
+$CT project -o $OUT/blockquest_single_box_both_project.3mf --case $OUT/relief --case-slot 1 --art $OUT/blockquest --on both
+$CT relief -o $OUT/builtin/blockquest_single --case $OUT/builtin/blockquest_flat --case-slot 1 \
+    --case-colour "#e53935" --underside lid,base
+$CT project -o $OUT/blockquest_single_box_builtin_project.3mf --case $OUT/builtin/blockquest_single
+extra=""
+[ "$VIDEO" = 1 ] && extra="--video"
+$CT render -o $OUT/previews/blockquest_single_builtin --case $OUT/builtin/blockquest_single
+$CT render -o $OUT/previews/blockquest_single_case --case $OUT/relief --art $OUT/blockquest --on top \
+    --case-colour "#e53935" $extra
 
 # 4. README gallery: contact sheets, and GIFs from the MP4s
 $PY examples/make_gallery.py $EXAMPLES

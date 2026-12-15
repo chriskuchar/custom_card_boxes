@@ -154,10 +154,16 @@ def cmd_texture(a):
 
 def cmd_relief(a):
     levels = tuple(float(v) for v in a.levels.split(","))
+    palette = []
+    for item in a.colour or []:
+        colour, rest = item.split("=")
+        slot, _, weight = rest.partition(":")
+        palette.append((normalise_hex(colour), int(slot), float(weight or 1)))
     listing, blocks = builtin_mod.relief(a.case, a.out, only=a.parts.split(","), cell=a.cell, levels=levels,
                                          weights=(1,) * len(levels), margin=a.margin, rim=a.rim, seed=a.seed,
                                          case_slot=a.case_slot, case_colour=normalise_hex(a.case_colour),
-                                         underside=[p for p in a.underside.split(",") if p])
+                                         underside=[p for p in a.underside.split(",") if p],
+                                         palette=palette or None)
     for name, entries in listing.items():
         note = f", {blocks[name]} raised blocks" if name in blocks else ""
         print(f"{name}: {len(entries)} colour(s){note}" +
@@ -271,7 +277,7 @@ def main(argv=None):
     x.add_argument("--case-slot", type=int, default=1, help="slot of the plain body that gets textured")
     x.set_defaults(fn=cmd_texture)
 
-    e = sub.add_parser("relief", help="raise random-height blocks on the box's flat side walls (one colour)")
+    e = sub.add_parser("relief", help="raise random-height blocks on the box's flat side walls")
     e.add_argument("-o", "--out", required=True, help="new case folder")
     e.add_argument("--case", required=True)
     e.add_argument("--parts", default="lid,base", help="comma list of parts (default: lid,base)")
@@ -281,6 +287,9 @@ def main(argv=None):
     e.add_argument("--underside", default="base",
                    help="parts that also get blocks sunk into the face on the build plate (\"\" for none)")
     e.add_argument("--rim", type=float, default=1.5, help="keep this far from the wall's edges (mm)")
+    e.add_argument("--colour", action="append",
+                   help='paint each square one colour, "#hex=SLOT[:WEIGHT]", repeat per colour. '
+                        'Omit for a single-colour box (shape only, no extra filament)')
     e.add_argument("--seed", type=int, default=7)
     e.add_argument("--case-slot", type=int, default=1)
     e.add_argument("--case-colour", default="#9e9e9e")

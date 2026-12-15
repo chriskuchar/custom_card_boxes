@@ -31,10 +31,21 @@ def sheet(paths, cols, out):
     canvas.save(out)
 
 
+def with_blockquest_single(names):
+    """BLOCKQUEST is shown twice: one colour, then the same blocks in the tile's four colours."""
+    out = []
+    for n in names:
+        if n == "blockquest":
+            out.append("blockquest_single")
+        out.append(n)
+    return out
+
+
 def sheets(names):
     sheet([os.path.join(PREVIEWS, f"{n}_tile_topdown.png") for n in names], 4, os.path.join(OUT, "tiles_sheet.png"))
-    sheet([os.path.join(PREVIEWS, f"{n}_case_top.png") for n in names], 4, os.path.join(OUT, "cases_sheet.png"))
-    builtin = [os.path.join(PREVIEWS, f"{n}_builtin_top.png") for n in names]
+    cases = with_blockquest_single(names)
+    sheet([os.path.join(PREVIEWS, f"{n}_case_top.png") for n in cases], 4, os.path.join(OUT, "cases_sheet.png"))
+    builtin = [os.path.join(PREVIEWS, f"{n}_builtin_top.png") for n in with_blockquest_single(names)]
     if all(os.path.exists(p) for p in builtin):
         sheet(builtin, 4, os.path.join(OUT, "builtin_sheet.png"))
 
@@ -55,5 +66,5 @@ def gifs(names, every=4, size=(300, 270)):
 if __name__ == "__main__":
     names = sys.argv[1:]
     sheets(names)
-    gifs(names)
+    gifs(with_blockquest_single(names))
     print("gallery updated")

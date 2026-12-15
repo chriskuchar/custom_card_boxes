@@ -2,6 +2,8 @@
 
 inlay:   a tile's design becomes the first layers of the face-down lid (and/or base): flush, one piece, no glue.
 texture: every box part is split into random coloured cubes (a block / voxel look on every face).
+relief:  raised blocks on the walls. One colour, or each square painted from a palette so the
+          colour boundary is the square itself.
 
 Both write a new case folder whose case.json lists each part as one or more coloured STLs, so `project` and `render`
 use it like any other case.
@@ -55,6 +57,17 @@ def base_panel_min(case_dir, info):
     return [(sec[0][0] + sec[1][0]) / 2 - pw / 2, (sec[0][1] + sec[1][1]) / 2 - pl / 2]
 
 
+def _closed(mesh):
+    """True when every shell is a closed solid. Separate squares of one colour share an STL, and trimesh
+    only calls the merged mesh watertight when those shells do not touch."""
+    if mesh is None or not len(getattr(mesh, "faces", [])):
+        return False
+    if mesh.is_watertight:
+        return True
+    shells = mesh.split(only_watertight=False)
+    return bool(len(shells)) and all(s.is_watertight for s in shells)
+
+
 def _write_case(out_dir, src_dir, info, parts):
     """parts: name -> [(mesh, slot, colour)] ; copies nothing else, writes STLs and case.json."""
     os.makedirs(out_dir, exist_ok=True)
@@ -64,8 +77,7 @@ def _write_case(out_dir, src_dir, info, parts):
         for mesh, slot, colour in pieces:
             fname = f"{name}_slot{slot}_{colour.lstrip('#')}.stl" if len(pieces) > 1 else f"{name}.stl"
             mesh.export(os.path.join(out_dir, fname))
-            entries.append({"stl": fname, "slot": slot, "colour": colour,
-                            "watertight": bool(mesh.is_watertight)})
+            entries.append({"stl": fname, "slot": slot, "colour": colour, "watertight": _closed(mesh)})
         listing[name] = entries
     info = dict(info, parts=listing, derived_from=os.path.relpath(src_dir, out_dir))
     with open(os.path.join(out_dir, "case.json"), "w") as f:
@@ -166,9 +178,12 @@ def _merge_slots(pieces):
 
 def relief(case_dir, out_dir, only=("lid", "base"), cell=5.0, levels=(0.4, 0.8, 1.2), weights=(3, 4, 3),
            margin=2.0, rim=1.5, seed=7, case_slot=1, case_colour="#9e9e9e", underside=("base",),
-           under_levels=(0.0, 0.4, 0.8), lid_levels=(0.0, 0.5, 1.0), lid_grid=(16, 11)):
-    """Raise random-height square blocks on the flat outer walls, in the box's own colour.
+           under_levels=(0.0, 0.4, 0.8), lid_levels=(0.0, 0.5, 1.0), lid_grid=(16, 11), palette=None):
+    """Raise random-height square blocks on the flat outer walls.
 
+    With no palette every block stays the box colour, so the texture is shape only. With a palette, each
+    wall square and each sunken face square is painted one of those colours: the colour boundary is the
+    square, not a second grid. Anything that is not a square (hinges, clips, the rim) stays the box colour.
     The walls print standing up, so each block's underside is bevelled at 45 degrees and needs no support.
     Blocks stay `margin` mm away from anything that sticks out of a wall (hinge knuckles, clip catches) and
     `rim` mm away from the wall's top and bottom, so the hinge, clips and the closing edges are untouched.
@@ -179,14 +194,17 @@ def relief(case_dir, out_dir, only=("lid", "base"), cell=5.0, levels=(0.4, 0.8, 
     info = load_case(case_dir)
     parts = case_parts(case_dir, case_slot, case_colour)
     rng = np.random.default_rng(seed)
+    # a second stream so choosing colours never changes which blocks stand out
+    colour_rng = np.random.default_rng(seed + 1)
     p = np.array(weights, float) / sum(weights)
     report = {}
     for name in only:
         pieces = parts[name]
         body = [i for i, (_, s, _) in enumerate(pieces) if s == case_slot]
         whole = union([m for m, _, _ in pieces])
+        walls = _walls(whole, cell, margin, rim)
         blocks = []
-        for wall in _walls(whole, cell, margin, rim):
+        for wall in walls:
             for t0, t1, z0, z1 in wall["cells"]:
                 blocks.append(_block(wall, t0, t1, z0, z1, float(rng.choice(levels, p=p))))
         i = body[0]
@@ -194,19 +212,28 @@ def relief(case_dir, out_dir, only=("lid", "base"), cell=5.0, levels=(0.4, 0.8, 
         acc = _to_manifold(mesh)
         if blocks:
             acc = mf.Manifold.batch_boolean([acc] + [_to_manifold(b) for b in blocks], mf.OpType.Add)
-        under = []
+        squares, face_z, face_levels = [], None, under_levels
         if name in underside and name == "lid" and "lid_panel_min" in info:
             pw, ph = info["panel"]["width"], info["panel"]["height"]
             grid = (*info["lid_panel_min"], pw, ph, *lid_grid)
-            under = _underside(whole, cell, 1.0, lid_levels, (1,) * len(lid_levels), rng, grid=grid)
+            squares, face_z = _face_squares(whole, cell, 1.0, grid=grid)
+            face_levels = lid_levels
         elif name in underside:
-            under = _underside(whole, cell, 2.0, under_levels, (1,) * len(under_levels), rng)
+            squares, face_z = _face_squares(whole, cell, 2.0)
+        under = _underside_from(squares, face_z, face_levels, (1,) * len(face_levels), rng) if squares else []
         if under:
             acc = mf.Manifold.batch_boolean([acc] + [_to_manifold(c) for c in under], mf.OpType.Subtract)
-        pieces[i] = (_from_manifold(acc), slot, colour)
+        if palette and any(s != case_slot for _, s, _ in palette):
+            painted = _paint_squares(acc, walls, squares, face_z, face_levels, levels, palette,
+                                     colour_rng, case_slot, case_colour)
+            others = [piece for k, piece in enumerate(pieces) if k != i]
+            parts[name] = _merge_slots(others + painted)
+        else:
+            pieces[i] = (_from_manifold(acc), slot, colour)
         report[name] = len(blocks)
     info = dict(info, relief={"cell": cell, "levels": list(levels), "margin": margin, "seed": seed,
-                              "underside": list(underside)})
+                              "underside": list(underside),
+                              "colours": [list(c) for c in palette] if palette else None})
     return _write_case(out_dir, case_dir, info, parts), report
 
 
@@ -283,14 +310,14 @@ def _walls(mesh, cell, margin, rim, step=0.25):
     return walls
 
 
-def _underside(mesh, cell, rim, levels, weights, rng, grid=None):
-    """Sunken blocks on the face that sits on the build plate: random depths in square cells, the outer `rim`
-    left flat. Returned as cutters, nested so deeper cells sit inside shallower ones (no coplanar overlaps).
-    grid=(x0, y0, w, h, nx, ny) lays the cells on that panel grid instead (to match a pixel tile's blocks)."""
+def _face_squares(mesh, cell, rim, grid=None):
+    """The squares `_underside` sinks, in the order it assigns their depths, and the face's z.
+
+    grid=(x0, y0, w, h, nx, ny) lays the cells on that panel grid (a pixel tile's blocks)."""
     from shapely.geometry import box as sbox
     sec = mesh.section(plane_origin=[0, 0, mesh.bounds[0][2] + 0.1], plane_normal=[0, 0, 1])
     if sec is None:
-        return []
+        return [], None
     flat, _ = sec.to_2D(to_2D=np.eye(4))
     shape = unary_union(flat.polygons_full).buffer(0)
     foot = max(getattr(shape, "geoms", [shape]), key=lambda g: g.area)
@@ -302,8 +329,7 @@ def _underside(mesh, cell, rim, levels, weights, rng, grid=None):
         x0, y0, x1, y1 = inner.bounds
         nx, ny = max(int((x1 - x0) // cell), 1), max(int((y1 - y0) // cell), 1)
         cx, cy = (x1 - x0) / nx, (y1 - y0) / ny
-    p = np.array(weights, float) / sum(weights)
-    depth = {}
+    squares = []
     for i in range(nx):
         for j in range(ny):
             sq = sbox(x0 + i * cx, y0 + j * cy, x0 + (i + 1) * cx, y0 + (j + 1) * cy)
@@ -313,13 +339,21 @@ def _underside(mesh, cell, rim, levels, weights, rng, grid=None):
                     continue
             elif not inner.contains(sq):
                 continue
-            depth[(i, j)] = (sq, float(rng.choice(levels, p=p)))
-    z0 = mesh.bounds[0][2]
+            squares.append(sq)
+    return squares, mesh.bounds[0][2]
+
+
+def _underside_from(squares, z0, levels, weights, rng):
+    """Cutters for those squares: random depths, nested so deeper cells sit inside shallower ones."""
+    if not squares or z0 is None:
+        return []
+    p = np.array(weights, float) / sum(weights)
+    depth = [(sq, float(rng.choice(levels, p=p))) for sq in squares]
     cutters = []
     for k, d in enumerate(sorted(set(levels))):
         if d <= 0:
             continue
-        region = unary_union([sq for sq, dd in depth.values() if dd >= d]).buffer(-0.02 * k, join_style=2)
+        region = unary_union([sq for sq, dd in depth if dd >= d]).buffer(-0.02 * k, join_style=2)
         for poly in getattr(region, "geoms", [region]):
             if poly.is_empty:
                 continue
@@ -327,6 +361,14 @@ def _underside(mesh, cell, rim, levels, weights, rng, grid=None):
             c.apply_translation([0, 0, z0 - 0.5])
             cutters.append(c)
     return cutters
+
+
+def _underside(mesh, cell, rim, levels, weights, rng, grid=None):
+    """Sunken blocks on the face that sits on the build plate: random depths in square cells, the outer `rim`
+    left flat. Returned as cutters, nested so deeper cells sit inside shallower ones (no coplanar overlaps).
+    grid=(x0, y0, w, h, nx, ny) lays the cells on that panel grid instead (to match a pixel tile's blocks)."""
+    squares, z0 = _face_squares(mesh, cell, rim, grid)
+    return _underside_from(squares, z0, levels, weights, rng)
 
 
 def _block(wall, t0, t1, z0, z1, depth):
@@ -342,6 +384,64 @@ def _block(wall, t0, t1, z0, z1, depth):
     M[:3, 3] = wall["c"] * np.abs(n) + t0 * t
     m.apply_transform(M)          # trimesh fixes the winding itself when M is a reflection
     return m
+
+
+def _square_prism(wall, t0, t1, z0, z1, outward, edge=0.05):
+    """The wall square and the block on it. `outward` clears the tallest block; 0.8 mm reaches the
+    0.3 mm the block is sunk into the wall. Nothing past this square is included."""
+    inward = 0.8
+    n = np.array([*wall["n"], 0.0])
+    t = np.array([*wall["t"], 0.0])
+    box = trimesh.creation.box(extents=[inward + outward, (z1 - z0) + 2 * edge, (t1 - t0) + 2 * edge])
+    box.apply_translation([(outward - inward) / 2, (z0 + z1) / 2, (t1 - t0) / 2])
+    M = np.eye(4)
+    M[:3, 0], M[:3, 1], M[:3, 2] = n, [0, 0, 1], t
+    M[:3, 3] = wall["c"] * np.abs(n) + t0 * t
+    box.apply_transform(M)
+    return box
+
+
+def _paint_squares(mesh, walls, squares, face_z, face_levels, wall_levels, palette, rng, case_slot, case_colour):
+    """Cut each relief square out of `mesh` as one colour from the palette. The box colour keeps the
+    squares that land on it, plus every part of the body that is not a square."""
+    colour_of = {slot: colour for colour, slot, _ in palette}
+    colour_of.setdefault(case_slot, case_colour)
+    weights = np.array([w for _, _, w in palette], float)
+    weights /= weights.sum()
+    outward = max(wall_levels) + 0.6
+    prisms = {}
+
+    def pick():
+        return palette[int(rng.choice(len(palette), p=weights))]
+
+    for wall in walls:
+        for t0, t1, z0, z1 in wall["cells"]:
+            _, slot, _ = pick()
+            if slot != case_slot:
+                prisms.setdefault(slot, []).append(_square_prism(wall, t0, t1, z0, z1, outward))
+    if squares and face_z is not None:
+        height = max(face_levels) + 0.5
+        for sq in squares:
+            _, slot, _ = pick()
+            if slot == case_slot:
+                continue
+            grown = sq.buffer(0.05, join_style=2)
+            for poly in polygons(grown):
+                slab = trimesh.creation.extrude_polygon(poly, height + 0.3)
+                slab.apply_translation([0, 0, face_z - 0.3])
+                prisms.setdefault(slot, []).append(slab)
+    rest = mesh
+    pieces = []
+    for slot in sorted(prisms):
+        region = mf.Manifold.batch_boolean([_to_manifold(p) for p in prisms[slot]], mf.OpType.Add)
+        piece = _from_manifold(rest ^ region)
+        rest = rest - region
+        if len(piece.faces):
+            pieces.append((piece, slot, colour_of[slot]))
+    body = _from_manifold(rest)
+    if len(body.faces):
+        pieces.append((body, case_slot, colour_of[case_slot]))
+    return pieces
 
 
 # ---------------------------------------------------------------- block texture on every face

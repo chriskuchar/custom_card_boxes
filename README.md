@@ -12,7 +12,8 @@ AMS slot. Open it in Bambu Studio or OrcaSlicer, check the filaments match your 
 | <img src="examples/output/previews/gsp_dog_case_top.png" width="140"> | **German Shorthaired Pointer** | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/gsp_dog_box_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/gsp_dog_box_both_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/gsp_dog_box_builtin_project.3mf) |
 | <img src="examples/output/previews/king_card_case_top.png" width="140"> | **King face card** | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/king_card_box_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/king_card_box_both_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/king_card_box_builtin_project.3mf) |
 | <img src="examples/output/previews/controller_case_top.png" width="140"> | **Game controller** | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/controller_box_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/controller_box_both_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/controller_box_builtin_project.3mf) |
-| <img src="examples/output/previews/blockquest_case_top.png" width="140"> | **BLOCKQUEST** (block texture all over) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/blockquest_box_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/blockquest_box_both_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/blockquest_box_builtin_project.3mf) |
+| <img src="examples/output/previews/blockquest_single_case_top.png" width="140"> | **BLOCKQUEST** (one colour) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/blockquest_single_box_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/blockquest_single_box_both_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/blockquest_single_box_builtin_project.3mf) |
+| <img src="examples/output/previews/blockquest_case_top.png" width="140"> | **BLOCKQUEST** (four colours, one per square) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/blockquest_box_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/blockquest_box_both_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/blockquest_box_builtin_project.3mf) |
 | <img src="examples/output/previews/dos_case_top.png" width="140"> | **DOS** | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/dos_box_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/dos_box_both_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/dos_box_builtin_project.3mf) |
 | <img src="examples/output/previews/hopscotch_bo_case_top.png" width="140"> | **HOPSCOTCH-BO** | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/hopscotch_bo_box_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/hopscotch_bo_box_both_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/hopscotch_bo_box_builtin_project.3mf) |
 
@@ -31,7 +32,8 @@ the hinge, the clips and the card insert work exactly as designed.
   <img src="examples/output/previews/gsp_dog_case.gif" width="24%" alt="German Shorthaired Pointer box">
   <img src="examples/output/previews/king_card_case.gif" width="24%" alt="king card box">
   <img src="examples/output/previews/controller_case.gif" width="24%" alt="game controller box">
-  <img src="examples/output/previews/blockquest_case.gif" width="24%" alt="BLOCKQUEST block monster box">
+  <img src="examples/output/previews/blockquest_single_case.gif" width="24%" alt="BLOCKQUEST box, one colour">
+  <img src="examples/output/previews/blockquest_case.gif" width="24%" alt="BLOCKQUEST box, four colours">
   <img src="examples/output/previews/dos_case.gif" width="24%" alt="DOS card game box">
   <img src="examples/output/previews/hopscotch_bo_case.gif" width="24%" alt="HOPSCOTCH-BO card game box">
 </p>
@@ -44,8 +46,9 @@ the hinge, the clips and the card insert work exactly as designed.
 - **Top only, or top and bottom:** the art goes on the lid by default; `--on both` adds a matching tile under the
   base.
 - **Or built in, no glue:** `inlay` prints the design as the first layers of the face-down lid, flush with its top,
-  in one piece. `relief` raises random-height blocks all over the box's walls (sunk into the bottom), in the box's
-  own colour; `texture` instead splits every part into random coloured cubes.
+  in one piece. `relief` raises random-height blocks on the walls (sunk into the bottom). Leave it at one
+  colour, or give it the tile's colours and each square is exactly one of them. `texture` instead splits every
+  part into random coloured cubes that do not follow the blocks.
 - **Any graphic, 4 colours:** black/white art becomes a raised *stencil* tile; paint an accent mask to give part of
   it a 4th colour (the king's crowns, the dog's grass). Pixel art becomes a *block* tile with up to 4 colours,
   random block heights and raised lettering.
@@ -72,8 +75,9 @@ the base.
 | <img src="examples/output/previews/gsp_dog_case_top.png" width="220"> | **German Shorthaired Pointer**: on point in tall grass, birds taking off | stencil, grass mask picked out by line thickness | 1 stone box · 2 liver-brown plate · 3 white dog · 4 green grass | [`gsp_dog_box_project.3mf`](examples/output/gsp_dog_box_project.3mf) |
 | <img src="examples/output/previews/king_card_case_top.png" width="220"> | **King face card**: a double-ended court card with corner indices | stencil, `--thicken 0.2` for the robe pattern | 1 black box · 2 red plate · 3 white art · 4 gold crowns | [`king_card_box_project.3mf`](examples/output/king_card_box_project.3mf) |
 | <img src="examples/output/previews/controller_case_top.png" width="220"> | **Game controller**: 16 x 11 pixel art with raised "PLAY" | pixel blocks + lettering overlay | 1 teal box and background · 2 charcoal · 3 white · 4 red | [`controller_box_project.3mf`](examples/output/controller_box_project.3mf) |
-| <img src="examples/output/previews/blockquest_case_top.png" width="220"> | **BLOCKQUEST**: an original block monster with raised "BLOCKQUEST CARDS", on a box textured all over | pixel blocks + lettering overlay, box from `relief` | 1 red box and background · 2 black · 3 yellow eyes · 4 white fangs | [`blockquest_box_project.3mf`](examples/output/blockquest_box_project.3mf) |
-| <img src="examples/output/previews/dos_case_top.png" width="220"> | **DOS**: logo for a made-up card game, a fan of "2" cards and DOS punched out of a starburst | stencil drawn at panel size (`--no-crop`), starburst accent | 1 yellow box · 2 blue plate · 3 white art · 4 orange starburst | [`dos_box_project.3mf`](examples/output/dos_box_project.3mf) |
+| <img src="examples/output/previews/blockquest_single_case_top.png" width="220"> | **BLOCKQUEST, one colour**: the same monster, raised blocks all in the box red | pixel blocks + lettering overlay, `relief` with no `--colour` | 1 red box and background · 2 black · 3 yellow eyes · 4 white fangs | [`blockquest_single_box_project.3mf`](examples/output/blockquest_single_box_project.3mf) |
+| <img src="examples/output/previews/blockquest_case_top.png" width="220"> | **BLOCKQUEST, four colours**: each wall and bottom square is one of the tile's colours | pixel blocks + lettering overlay, `relief --colour` | 1 red · 2 black · 3 yellow · 4 white | [`blockquest_box_project.3mf`](examples/output/blockquest_box_project.3mf) |
+| <img src="examples/output/previews/dos_case_top.png" width="220"> | **DOS**: logo for a made-up card game, a fan of "2" cards and DOS punched out of a starburst | stencil drawn at panel size (`--no-crop`), starburst accent, the two card faces split onto the box colour and the accent | 1 yellow box and back card · 2 blue plate · 3 white art · 4 orange starburst and front card | [`dos_box_project.3mf`](examples/output/dos_box_project.3mf) |
 | <img src="examples/output/previews/hopscotch_bo_case_top.png" width="220"> | **HOPSCOTCH-BO**: logo for a made-up card game, a chalk hopscotch court and a hopping stick figure | stencil drawn at panel size (`--no-crop`), chalk title accent | 1 teal box · 2 asphalt plate · 3 white chalk · 4 pink title and stone | [`hopscotch_bo_box_project.3mf`](examples/output/hopscotch_bo_box_project.3mf) |
 
 Each example also has its tile on its own (`examples/output/<name>/<name>.3mf` plus one STL per colour), top,
@@ -82,7 +86,7 @@ bottom and top-down previews, and an 8-second turntable video in `examples/outpu
 **Built-in versions:** `<name>_box_builtin_project.3mf` has no tile. The design is the lid's first 0.6 mm, so it
 prints with the lid, flush and flat, with nothing to glue:
 
-<p align="center"><img src="examples/output/builtin_sheet.png" width="100%" alt="the eight examples with the design built into the lid"></p>
+<p align="center"><img src="examples/output/builtin_sheet.png" width="100%" alt="the examples with the design built into the lid, BLOCKQUEST in one colour and in four"></p>
 
 <details>
 <summary>The source images and accent masks (examples/images)</summary>
@@ -139,11 +143,14 @@ python -m cardtile texture -o out/blocky --case out/my_box --cell 4 \
     --colour "#4caf50=1:4" --colour "#8bc34a=3:3" --colour "#2e7d32=4:3"
 ```
 
-**Raised block texture in one colour?** `relief` adds random-height blocks to the walls and sinks them into the
-bottom, with no extra filament changes (the BLOCKQUEST example):
+**Raised block texture?** `relief` adds random-height blocks to the walls and sinks them into the bottom. With
+no `--colour` the whole box stays one filament. Pass `--colour` once per filament and each square is exactly
+that one colour (BLOCKQUEST uses the tile's four colours this way). Hinges and clips stay the box colour:
 
 ```bash
 python -m cardtile relief -o out/blocky_relief --case cases/clip_box --case-colour "#e53935"
+python -m cardtile relief -o out/blocky_colours --case cases/clip_box --case-colour "#e53935" \
+    --colour "#e53935=1:5" --colour "#1a1a1a=2:2" --colour "#ffca28=3:2" --colour "#fafafa=4:1"
 ```
 
 **Pixel art?** Draw it at about 6 mm per pixel for your panel (16 x 11 for the clip box), with at most 4 colours:
@@ -166,7 +173,7 @@ Rebuild every example (about 3 minutes on 20 cores): `PY=.venv/bin/python exampl
 
 ## How it works
 
-<p align="center"><img src="examples/output/cases_sheet.png" width="90%" alt="all eight boxes"></p>
+<p align="center"><img src="examples/output/cases_sheet.png" width="90%" alt="the example boxes, with BLOCKQUEST in one colour and in four"></p>
 
 ```
    accent / raised art       ▄▄ ▄▄▄   ▄ ▄▄     <- 0.8 mm (stencil) to 2.6 mm (blocks), no supports

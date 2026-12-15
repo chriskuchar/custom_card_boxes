@@ -211,10 +211,15 @@ separate plates.
 
 ---
 
-## `relief`: raised block texture in the box's own colour
+## `relief`: raised block texture, one colour or one colour per square
 
 ```bash
+# one colour: the blocks are shape only, no extra filament
 python -m cardtile relief -o out/blocky_relief --case cases/clip_box --case-colour "#e53935"
+
+# several colours: each raised or sunken square is exactly one of them
+python -m cardtile relief -o out/blocky_colours --case cases/clip_box --case-colour "#e53935" \
+    --colour "#e53935=1:5" --colour "#1a1a1a=2:2" --colour "#ffca28=3:2" --colour "#fafafa=4:1"
 ```
 
 | Option | Default | Meaning |
@@ -225,17 +230,24 @@ python -m cardtile relief -o out/blocky_relief --case cases/clip_box --case-colo
 | `--margin` | 2 | keep this far from the hinge knuckles, clip catches and tabs |
 | `--rim` | 1.5 | keep this far from each wall's top and bottom edge |
 | `--underside` | base | parts that also get blocks sunk 0, 0.4 or 0.8 mm into the face on the build plate (`""` for none) |
-| `--seed` | 7 | change it for a different pattern |
-| `--case-slot`, `--case-colour` | 1, grey | the box's filament |
+| `--colour "#hex=SLOT[:WEIGHT]"` | none | one per colour (up to 4). Each square picks one by weight. Omit for a single-colour box |
+| `--seed` | 7 | change it for a different pattern of heights and colours |
+| `--case-slot`, `--case-colour` | 1, grey | the box's filament. Squares that pick this slot, and everything that is not a square, stay this colour |
 
-No extra colours and no filament changes: the texture is shape only. The walls print standing up, so each block's
-underside is bevelled at 45° and needs no support; the face on the build plate has to stay flat, so its blocks are
-sunk in instead of raised. The result is a normal case folder: use it with `project`, `render` and `inlay`. Glue a
-pixel tile with random block heights onto the lid (the `blockquest` example) for the full look.
+Without `--colour` there are no extra filament changes: the texture is shape only. With `--colour`, the colour
+boundary is the edge of the square. A 4 mm cube grid (`texture`) cuts through these blocks; this does not.
+Include the box colour in `--colour` when some squares should stay that colour. Hinges, clips and the rim are
+not squares, so they stay the box colour.
+
+The walls print standing up, so each block's underside is bevelled at 45° and needs no support; the face on the
+build plate has to stay flat, so its blocks are sunk in instead of raised. The result is a normal case folder:
+use it with `project`, `render` and `inlay`. Glue a pixel tile on the lid (the `blockquest` example) for the
+full look. Give `relief` the same colours as that tile and the wall squares use the same filaments.
 
 **Textured and built in, no glue:** `inlay` first, then `relief` on that folder with `--underside lid,base`. The lid
 face prints on the plate, so its blocks are sunk 0, 0.5 or 1.0 mm on the panel's 16 x 11 grid (the pixel tile's
-blocks). Only the box colour is cut, so the design stays flush and the background sinks around it:
+blocks). Only the box colour is cut, so the design stays flush and the background sinks around it. Add the same
+`--colour` list and each of those background squares is one of the tile's colours:
 
 ```bash
 python -m cardtile inlay  -o out/flat --case cases/clip_box --case-colour "#e53935" --art out/my_pixel_tile

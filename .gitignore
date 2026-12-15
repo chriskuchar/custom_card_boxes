@@ -7,3 +7,4 @@ venv/
 .DS_Store
 examples/output/builtin/
 examples/output/relief/
+examples/output/blockquest_box/
