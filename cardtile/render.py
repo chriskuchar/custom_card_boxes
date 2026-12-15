@@ -128,27 +128,29 @@ def _turn_over(m, y=0.0, z=0.0):
     return m
 
 
-def assemble_clip_box(case_dir, info, lid_tile, base_tile, col):
+def assemble_clip_box(case_dir, info, lid_tile, base_tile, case_colour):
     """Closed hinged box: the face-down lid is turned over onto the base; tiles sit on the outside faces."""
-    base = trimesh.load(os.path.join(case_dir, info["parts"]["base"]))
-    lid = trimesh.load(os.path.join(case_dir, info["parts"]["lid"]))
-    pw, pl = info["panel"]["width"], info["panel"]["height"]
+    from .builtin import base_panel_min, case_parts
+    pieces = case_parts(case_dir, case_colour=case_colour)
+    lid = [(m, rgb(c)) for m, _, c in pieces["lid"]]
+    base = [(m, rgb(c)) for m, _, c in pieces["base"]]
+    pl = info["panel"]["height"]
     px, py = info["lid_panel_min"]
 
-    lid_parts = [(lid, col)]
     for mesh, c in load_tile(lid_tile) if lid_tile else []:
         m = _turn_over(mesh, py + pl)
         m.apply_translation([px, 0, 0])
-        lid_parts.append((m, c))
-    y = lid.bounds[1][1] + lid.bounds[0][1]
-    z = lid.bounds[1][2] + base.bounds[1][2]
-    parts = [(base, col)] + [(_turn_over(m, y, z), c) for m, c in lid_parts]
+        lid.append((m, c))
+    lid_lo = np.min([m.bounds[0] for m, _, _ in pieces["lid"]], axis=0)
+    lid_hi = np.max([m.bounds[1] for m, _, _ in pieces["lid"]], axis=0)
+    base_top = max(m.bounds[1][2] for m, _, _ in pieces["base"])
+    y, z = lid_hi[1] + lid_lo[1], lid_hi[2] + base_top
+    parts = base + [(_turn_over(m, y, z), c) for m, c in lid]
 
-    sec = base.section(plane_origin=[0, 0, 0.5], plane_normal=[0, 0, 1]).bounds
-    cx, cy = (sec[0][0] + sec[1][0]) / 2, (sec[0][1] + sec[1][1]) / 2
+    bx, by = base_panel_min(case_dir, info)
     for mesh, c in load_tile(base_tile) if base_tile else []:
-        m = _turn_over(mesh, cy + pl / 2)
-        m.apply_translation([cx - pw / 2, 0, 0])
+        m = _turn_over(mesh, by + pl)
+        m.apply_translation([bx, 0, 0])
         parts.append((m, c))
     return parts
 
@@ -158,7 +160,7 @@ def assemble_case(case_dir, lid_tile=None, base_tile=None, case_colour="#9e9e9e"
     with open(os.path.join(case_dir, "case.json")) as f:
         info = json.load(f)
     if info.get("kind") == "clip_box":
-        return assemble_clip_box(case_dir, info, lid_tile, base_tile, rgb(case_colour))
+        return assemble_clip_box(case_dir, info, lid_tile, base_tile, case_colour)
     p = info["params"]
     W, L = info["outer"]
     base, lid = trimesh.load(os.path.join(case_dir, "base.stl")), trimesh.load(os.path.join(case_dir, "lid.stl"))

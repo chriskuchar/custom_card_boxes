@@ -40,15 +40,20 @@ $CT pixel $IMG/controller_16x11.png -o $OUT/controller --name controller --panel
 
 # 2. one plate per design: lid, base, 2 clips, card insert and the tile, every part on its AMS slot.
 #    <name>_box_project.3mf has the art on the lid only; <name>_box_both_project.3mf adds a second tile under the base.
-for t in $EXAMPLES; do
-  $CT project -o $OUT/${t}_box_project.3mf      --case $CASE --case-slot 1 --art $OUT/$t --on top
-  $CT project -o $OUT/${t}_box_both_project.3mf --case $CASE --case-slot 1 --art $OUT/$t --on both
-done
-
-# 3. previews
+#    <name>_box_builtin_project.3mf has no tile: the design is the first 0.6 mm of the face-down lid, flush and
+#    printed in one piece (the raised relief becomes flat).
 declare -A CASE_COLOUR=([action_figure]="#90a4ae" [basketball]="#1565c0" [gsp_dog]="#d7ccc8" \
                         [king_card]="#212121" [controller]="#00897b")
 for t in $EXAMPLES; do
+  $CT project -o $OUT/${t}_box_project.3mf      --case $CASE --case-slot 1 --art $OUT/$t --on top
+  $CT project -o $OUT/${t}_box_both_project.3mf --case $CASE --case-slot 1 --art $OUT/$t --on both
+  $CT inlay   -o $OUT/builtin/$t --case $CASE --case-slot 1 --case-colour "${CASE_COLOUR[$t]}" --art $OUT/$t
+  $CT project -o $OUT/${t}_box_builtin_project.3mf --case $OUT/builtin/$t
+done
+
+# 3. previews
+for t in $EXAMPLES; do
+  $CT render -o $OUT/previews/${t}_builtin --case $OUT/builtin/$t
   $CT render -o $OUT/previews/${t}_tile --tile $OUT/$t
   extra=""
   [ "$VIDEO" = 1 ] && extra="--video"

@@ -141,6 +141,19 @@ Menu names vary slightly between versions.
 5. **Check:** **Slice** and drag the layer slider. The first layers should be the plate colour only, with the art
    colour starting at the plate's top.
 
+### Option: built into the lid, no tile and no glue
+The lid prints face down, so its top is the first layers on the build plate. Colour those layers with the design:
+1. Load the lid STL. Right-click it → **Add modifier → SVG** (or **Add modifier → Load...** with an STL of the
+   design), and pick `art.svg`.
+2. Set its depth to **0.6 mm** and place it at **Z 0 to 0.6** inside the lid's panel. Mirror it in Y first
+   (**Mirror** button): you're looking at the face from below, so unmirrored text reads backwards.
+3. Select the modifier, and in its settings set **Filament** to the art's slot. That volume of the lid now prints in
+   that colour.
+4. Repeat for each colour (the accent too). The plate colour can simply be the lid's own colour.
+
+It's flat (no raised relief) but perfectly flush, and the colour changes only happen in the first 3 layers. The
+`cardtile inlay` command does the same thing and writes one STL per colour instead of modifiers.
+
 ### Alternative: Tinkercad
 1. **Import** `art.svg`: Tinkercad extrudes it. Set its height to 0.8 mm and its width to the panel width minus
    the margin.

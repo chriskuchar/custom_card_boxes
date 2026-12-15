@@ -5,7 +5,7 @@ pip install -r requirements.txt
 python -m cardtile <command> --help
 ```
 
-Five commands: **case**, **stencil**, **pixel**, **project** and **render**. Every command writes plain STL files
+Seven commands: **case**, **stencil**, **pixel**, **inlay**, **texture**, **project** and **render**. Every command writes plain STL files
 plus JSON describing what it made, so the commands chain together, and you can still use any one of them on its
 own.
 
@@ -89,6 +89,7 @@ python -m cardtile stencil art.png -o out/art_tile --from-stl someones_lid.stl -
 | `--mode` | contain | `contain` keeps proportions; `stretch` fills the panel |
 | `--rotate` | 0 | rotate the art 90/180/270 (e.g. portrait art on a landscape lid) |
 | `--invert` | off | raise the dark parts instead of the light parts |
+| `--no-crop` | off | keep the whole canvas instead of cropping to the art (draw it at panel proportions, with `--mode stretch --margin 0`) |
 | `--threshold` | 128 | grey level splitting light from dark |
 | `--accent` | – | mask image of the same picture: white = that part of the art takes the accent colour |
 | `--accent-colour`, `--accent-slot` | `#ffc107`, 4 | accent preview colour and AMS slot |
@@ -150,6 +151,64 @@ Arrange in the slicer). It writes a 3MF where every part carries its filament sl
 `Metadata/model_settings.config`. This was checked by loading and re-exporting the files with Bambu Studio 2.9
 (`bambu-studio --export-3mf`): all slots were kept.
 Each tile folder also has its own `<name>.3mf` with the slots set.
+
+---
+
+## `inlay`: the design built into the lid, no tile
+
+```bash
+python -m cardtile inlay -o out/my_box --case cases/clip_box --case-colour "#212121" --art out/t            # lid
+python -m cardtile inlay -o out/my_box --case cases/clip_box --case-colour "#212121" --art out/t --on both  # + base
+python -m cardtile project -o my_box.3mf --case out/my_box
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--art`, `--on`, `--lid-tile`, `--base-tile` | – | which tile goes on which face (as for `project`) |
+| `--depth` | 0.6 | how deep the design goes into the face (3 layers at 0.2 mm) |
+| `--case-slot`, `--case-colour` | 1, `#9e9e9e` | slot and preview colour of the box itself |
+
+How it works: the lid and base print face down, so their outside face is the first layers on the build plate.
+1. **What the tile looks like from above.** Every upward-facing triangle of every tile part is grouped by height,
+   and the groups are stacked from the top down, so each spot takes the colour of the highest part there. The
+   lowest colour (the plate) gets exactly what's left, so the colours cover the panel with no gaps or overlaps.
+2. **Onto the face.** Those regions are mirrored (you look at a face-down face from below) and moved to
+   `lid_panel_min` (or the centre of the base).
+3. **Cut and fill.** The panel outline, `--depth` deep, is cut out of the part, and each colour region is extruded
+   into the gap. A colour on the same slot as the box joins the box.
+
+The result is a new case folder: `case.json` lists the lid as one STL per colour, each with its slot.
+Relief heights don't survive (the face is flat), but the colours do, and there's nothing to glue. Colour changes
+happen only in the first `--depth` of the lid.
+
+---
+
+## `texture`: the whole box in coloured cubes
+
+```bash
+python -m cardtile texture -o out/blocky --case out/my_box --cell 4 \
+    --colour "#4caf50=1:4" --colour "#8bc34a=3:3" --colour "#2e7d32=4:3"
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--colour "#hex=SLOT[:WEIGHT]"` | – | one per colour (up to 4); weight sets how common it is |
+| `--cell` | 4 | cube size in mm |
+| `--seed` | 3 | change it for a different pattern |
+| `--parts` | all | comma list, e.g. `lid,base` to leave the clips and insert plain |
+| `--case-slot` | 1 | the plain body that gets textured; pieces on other slots (an inlay) are kept |
+
+How it works: space is divided into `--cell` mm cubes, and each cube gets a random colour by weight. Each part's
+body is cut into one solid per colour with `manifold3d` (the cubes of a colour are joined with a tiny overlap,
+slightly different per colour, so corner-touching cubes give a valid solid). Every face of every part shows the
+pattern, including the hinge, clips and the lid's top around an inlay.
+
+**Cost:** every layer uses several colours. With every part on one plate the printer changes filament about
+(number of colours − 1) times per layer. The command prints an estimate: about 440 for the clip box in three
+colours at 0.2 mm layers. Each change takes very roughly 30-90 seconds plus a purge, depending on the printer and
+flush settings, so expect several extra hours and 100 g or more of purged filament. The slicer's estimate after
+slicing is the real number. To cut it down, use 2 colours, set *Flush into objects' infill* in the slicer, or print the parts as
+separate plates.
 
 ---
 

@@ -14,6 +14,7 @@ import json
 import os
 import sys
 
+from . import builtin as builtin_mod
 from . import case as case_mod
 from . import pixel as pixel_mod
 from . import project as project_mod
@@ -78,7 +79,7 @@ def cmd_stencil(a):
     panel = get_panel(a)
     plate, raised, accent, _ = stencil_mod.build(
         a.image, panel, plate_t=a.plate_t, art_h=a.art_h, accent=a.accent, accent_h=a.accent_h, margin=a.margin,
-        mode=a.mode, threshold=a.threshold, invert=a.invert, rotate=a.rotate, thicken=a.thicken)
+        mode=a.mode, threshold=a.threshold, invert=a.invert, rotate=a.rotate, thicken=a.thicken, crop=not a.no_crop)
     parts = [(a.plate_slot, normalise_hex(a.plate_colour), plate), (a.art_slot, normalise_hex(a.art_colour), raised)]
     extra = {"kind": "stencil", "source": os.path.basename(a.image)}
     if accent is not None:
@@ -111,16 +112,44 @@ def cmd_project(a):
     resolve_art(a)
     objects = []
     if a.case:
-        with open(os.path.join(a.case, "case.json")) as f:
-            files = json.load(f).get("parts", {"lid": "lid.stl", "base": "base.stl"})
-        for part, stl in files.items():
-            objects.append((part, [(part, trimesh.load(os.path.join(a.case, stl)), a.case_slot)]))
+        for part, pieces in builtin_mod.case_parts(a.case, a.case_slot).items():
+            objects.append((part, [(part if len(pieces) == 1 else f"{part}_slot{slot}", mesh, slot)
+                                   for mesh, slot, _ in pieces]))
     for label, tile_dir in (("lid_tile", a.lid_tile), ("base_tile", a.base_tile)):
         if tile_dir:
             objects.append(project_mod.tile_parts(tile_dir, label))
     for i, tile_dir in enumerate(a.tile or []):
         objects.append(project_mod.tile_parts(tile_dir, f"tile_{i + 1}"))
     project_mod.build(a.out, objects, bed=a.bed)
+
+
+def cmd_inlay(a):
+    resolve_art(a)
+    if not (a.lid_tile or a.base_tile):
+        sys.exit("give --art (with --on top|both), or --lid-tile / --base-tile")
+    listing = builtin_mod.inlay(a.case, a.out, a.lid_tile, a.base_tile, depth=a.depth, case_slot=a.case_slot,
+                                case_colour=normalise_hex(a.case_colour))
+    for name, entries in listing.items():
+        print(f"{name}: " + ", ".join(f"slot {e['slot']} {e['colour']}" for e in entries) +
+              ("" if all(e["watertight"] for e in entries) else "  (WARNING: a part is not watertight)"))
+    print("wrote", os.path.join(a.out, "case.json"))
+
+
+def cmd_texture(a):
+    palette = []
+    for item in a.colour:
+        colour, rest = item.split("=")
+        slot, _, weight = rest.partition(":")
+        palette.append((normalise_hex(colour), int(slot), float(weight or 1)))
+    only = a.parts.split(",") if a.parts else None
+    listing, swaps = builtin_mod.texture(a.case, a.out, palette, cell=a.cell, seed=a.seed, only=only,
+                                         case_slot=a.case_slot)
+    for name, entries in listing.items():
+        print(f"{name}: {len(entries)} colours" +
+              ("" if all(e["watertight"] for e in entries) else "  (WARNING: a part is not watertight)"))
+    print(f"about {swaps} filament changes with every part on one plate at 0.2 mm layers "
+          "(each layer changes colour once per colour it uses)")
+    print("wrote", os.path.join(a.out, "case.json"))
 
 
 def cmd_render(a):
@@ -172,6 +201,8 @@ def main(argv=None):
     s.add_argument("--threshold", type=int, default=128)
     s.add_argument("--invert", action="store_true", help="raise the dark parts instead of the light parts")
     s.add_argument("--rotate", type=int, default=0, choices=[0, 90, 180, 270])
+    s.add_argument("--no-crop", action="store_true",
+                   help="keep the whole canvas (draw it at panel proportions; use with --mode stretch --margin 0)")
     s.add_argument("--thicken", type=float, default=0.0,
                    help="widen white lines by this many mm (0.2-0.3 helps thin details print)")
     s.add_argument("--accent", help="mask image, same picture size: art under its white areas gets the accent colour")
@@ -206,6 +237,26 @@ def main(argv=None):
     j.add_argument("--tile", action="append", help="extra tile folders")
     j.add_argument("--bed", type=float, default=256.0)
     j.set_defaults(fn=cmd_project)
+
+    n = sub.add_parser("inlay", help="build a tile's design into the lid (and base) itself: flush, no glue")
+    n.add_argument("-o", "--out", required=True, help="new case folder")
+    n.add_argument("--case", required=True, help="case folder with lid_panel_min in its case.json (e.g. cases/clip_box)")
+    n.add_argument("--case-slot", type=int, default=1)
+    n.add_argument("--case-colour", default="#9e9e9e")
+    n.add_argument("--depth", type=float, default=0.6, help="how deep the design goes into the face (mm)")
+    add_art_args(n)
+    n.set_defaults(fn=cmd_inlay)
+
+    x = sub.add_parser("texture", help="split every box part into random coloured cubes (block look)")
+    x.add_argument("-o", "--out", required=True, help="new case folder")
+    x.add_argument("--case", required=True)
+    x.add_argument("--colour", action="append", required=True,
+                   help='"#hex=SLOT[:WEIGHT]", repeat for each colour, e.g. --colour "#4caf50=1:3"')
+    x.add_argument("--cell", type=float, default=4.0, help="cube size (mm)")
+    x.add_argument("--seed", type=int, default=3)
+    x.add_argument("--parts", help="comma list of parts to texture (default: all)")
+    x.add_argument("--case-slot", type=int, default=1, help="slot of the plain body that gets textured")
+    x.set_defaults(fn=cmd_texture)
 
     r = sub.add_parser("render", help="preview stills (and an MP4 with --video)")
     r.add_argument("-o", "--out", required=True, help="output prefix, e.g. out/preview")

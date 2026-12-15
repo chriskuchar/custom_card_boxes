@@ -5,3 +5,4 @@ venv/
 *.gcode
 *.gcode.3mf
 .DS_Store
+examples/output/builtin/

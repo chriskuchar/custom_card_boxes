@@ -19,6 +19,8 @@ the hinge, the clips and the card insert work exactly as designed.
   insert and the art tile.
 - **Top only, or top and bottom:** the art goes on the lid by default; `--on both` adds a matching tile under the
   base.
+- **Or built in, no glue:** `inlay` prints the design as the first layers of the face-down lid, flush with its top,
+  in one piece. `texture` turns every part of the box into random coloured cubes, for an all-over block look.
 - **Any graphic, 4 colours:** black/white art becomes a raised *stencil* tile; paint an accent mask to give part of
   it a 4th colour (the king's crowns, the dog's grass). Pixel art becomes a *block* tile with up to 4 colours,
   random block heights and raised lettering.
@@ -48,6 +50,11 @@ the base.
 
 Each example also has its tile on its own (`examples/output/<name>/<name>.3mf` plus one STL per colour), top,
 bottom and top-down previews, and an 8-second turntable video in `examples/output/previews/`.
+
+**Built-in versions:** `<name>_box_builtin_project.3mf` has no tile. The design is the lid's first 0.6 mm, so it
+prints with the lid, flush and flat, with nothing to glue:
+
+<p align="center"><img src="examples/output/builtin_sheet.png" width="100%" alt="the five examples with the design built into the lid"></p>
 
 <details>
 <summary>The source images and accent masks (examples/images)</summary>
@@ -86,6 +93,23 @@ Open `my_box.3mf` in Bambu Studio or OrcaSlicer, check the filaments in the left
 Print the tile flat side down with no supports, then glue it onto the lid (gel CA or epoxy). Add `--on both` to the
 `project` and `render` commands to put the same art under the base too, or use `--lid-tile` and `--base-tile` for
 different art on each.
+
+**Built into the lid instead of glued on?** Make the tile as above, then inlay it. That writes a new case folder,
+which you print like any other:
+
+```bash
+python -m cardtile inlay   -o out/my_box --case cases/clip_box --case-colour "#212121" --art out/my_tile   # --on both: base too
+python -m cardtile project -o my_box_builtin.3mf --case out/my_box
+```
+
+**Block texture on the whole box?** Split every part into random cubes of up to 4 colours (`"#hex=slot:weight"`).
+This can come after an inlay. Every layer then uses several colours, so expect a few hundred filament changes (the
+command prints an estimate):
+
+```bash
+python -m cardtile texture -o out/blocky --case out/my_box --cell 4 \
+    --colour "#4caf50=1:4" --colour "#8bc34a=3:3" --colour "#2e7d32=4:3"
+```
 
 **Pixel art?** Draw it at about 6 mm per pixel for your panel (16 x 11 for the clip box), with at most 4 colours:
 
@@ -133,6 +157,7 @@ cases/clip_box/      the hinged box: lid, base, 2 clips, card insert, and case.j
 cardtile/            the Python package (python -m cardtile ...)
   stencil.py           B/W image (+ accent mask) -> traced, raised tile in up to 3 colours
   pixel.py             pixel art -> multi-height block tile + lettering overlay
+  builtin.py           inlay (design built into the lid's face) and texture (whole box in coloured cubes)
   case.py              simple parametric two-piece case for other card sizes
   geometry.py          extrusion, manifold booleans, find-the-flat-face-of-any-STL
   bambu_3mf.py         3MF writer with per-part AMS slots
