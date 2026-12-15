@@ -206,9 +206,5 @@ examples/            images and masks (CC0), build_all.sh, and output/ with ever
 
 Code: [MIT](LICENSE). Example images, masks and generated tiles: [CC0](examples/images/README.md).
 
-The clip box in `cases/clip_box` is kielnia's design from
-[MakerWorld](https://makerworld.com/en/models/3747538-uno-card-game-storage-box) and stays under its MakerWorld
-licence, not the licences above. If you print it, rate or boost the original.
-
 Only put artwork on your tiles that you have the rights to use: your own art, public domain, or properly licensed.
 Characters, team logos and brand marks belong to their owners.
