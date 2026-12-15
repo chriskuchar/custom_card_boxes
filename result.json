@@ -1,17 +1,17 @@
 {
     "error_string": "Success.",
     "layer_height": 0.0,
-    "peak_rss_mb": 170.4140625,
+    "peak_rss_mb": 170.9296875,
     "plate_index": 0,
     "return_code": 0,
     "sparse_infill_density": 0.0,
     "times": {
-        "export_3mf_time": 85,
+        "export_3mf_time": 214,
         "export_slicedata_time": 0,
-        "export_time": 95,
-        "import_time": 58,
+        "export_time": 235,
+        "import_time": 110,
         "load_slicedata_time": 0,
-        "prepare_time": 71
+        "prepare_time": 125
     },
     "wall_loops": 0
 }

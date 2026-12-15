@@ -32,11 +32,11 @@ def sheet(paths, cols, out):
 
 
 def sheets(names):
-    sheet([os.path.join(PREVIEWS, f"{n}_tile_topdown.png") for n in names], 3, os.path.join(OUT, "tiles_sheet.png"))
-    sheet([os.path.join(PREVIEWS, f"{n}_case_top.png") for n in names], 3, os.path.join(OUT, "cases_sheet.png"))
+    sheet([os.path.join(PREVIEWS, f"{n}_tile_topdown.png") for n in names], 4, os.path.join(OUT, "tiles_sheet.png"))
+    sheet([os.path.join(PREVIEWS, f"{n}_case_top.png") for n in names], 4, os.path.join(OUT, "cases_sheet.png"))
     builtin = [os.path.join(PREVIEWS, f"{n}_builtin_top.png") for n in names]
     if all(os.path.exists(p) for p in builtin):
-        sheet(builtin, 3, os.path.join(OUT, "builtin_sheet.png"))
+        sheet(builtin, 4, os.path.join(OUT, "builtin_sheet.png"))
 
 
 def gifs(names, every=4, size=(300, 270)):

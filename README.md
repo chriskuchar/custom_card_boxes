@@ -13,6 +13,8 @@ AMS slot. Open it in Bambu Studio or OrcaSlicer, check the filaments match your 
 | <img src="examples/output/previews/king_card_case_top.png" width="140"> | **King face card** | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/king_card_box_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/king_card_box_both_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/king_card_box_builtin_project.3mf) |
 | <img src="examples/output/previews/controller_case_top.png" width="140"> | **Game controller** | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/controller_box_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/controller_box_both_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/controller_box_builtin_project.3mf) |
 | <img src="examples/output/previews/blockquest_case_top.png" width="140"> | **BLOCKQUEST** (block texture all over) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/blockquest_box_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/blockquest_box_both_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/blockquest_box_builtin_project.3mf) |
+| <img src="examples/output/previews/dos_case_top.png" width="140"> | **DOS** | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/dos_box_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/dos_box_both_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/dos_box_builtin_project.3mf) |
+| <img src="examples/output/previews/hopscotch_bo_case_top.png" width="140"> | **HOPSCOTCH-BO** | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/hopscotch_bo_box_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/hopscotch_bo_box_both_project.3mf) | [download](https://github.com/chriskuchar/custom_card_boxes/raw/main/examples/output/hopscotch_bo_box_builtin_project.3mf) |
 
 Glued tiles print flat with no supports; glue them on with gel CA or epoxy. Built-in boxes print the design as the
 lid's first layers, so there's nothing to glue. Want your own picture instead? Read on.
@@ -24,15 +26,17 @@ with no supports and glues onto the lid (and, if you like, under the base too). 
 the hinge, the clips and the card insert work exactly as designed.
 
 <p align="center">
-  <img src="examples/output/previews/action_figure_case.gif" width="32%" alt="action figure box">
-  <img src="examples/output/previews/basketball_case.gif" width="32%" alt="basketball box">
-  <img src="examples/output/previews/gsp_dog_case.gif" width="32%" alt="German Shorthaired Pointer box">
-  <img src="examples/output/previews/king_card_case.gif" width="32%" alt="king card box">
-  <img src="examples/output/previews/controller_case.gif" width="32%" alt="game controller box">
-  <img src="examples/output/previews/blockquest_case.gif" width="32%" alt="BLOCKQUEST block monster box">
+  <img src="examples/output/previews/action_figure_case.gif" width="24%" alt="action figure box">
+  <img src="examples/output/previews/basketball_case.gif" width="24%" alt="basketball box">
+  <img src="examples/output/previews/gsp_dog_case.gif" width="24%" alt="German Shorthaired Pointer box">
+  <img src="examples/output/previews/king_card_case.gif" width="24%" alt="king card box">
+  <img src="examples/output/previews/controller_case.gif" width="24%" alt="game controller box">
+  <img src="examples/output/previews/blockquest_case.gif" width="24%" alt="BLOCKQUEST block monster box">
+  <img src="examples/output/previews/dos_case.gif" width="24%" alt="DOS card game box">
+  <img src="examples/output/previews/hopscotch_bo_case.gif" width="24%" alt="HOPSCOTCH-BO card game box">
 </p>
 
-<p align="center"><img src="examples/output/tiles_sheet.png" width="90%" alt="the six example tiles"></p>
+<p align="center"><img src="examples/output/tiles_sheet.png" width="90%" alt="the eight example tiles"></p>
 
 - **The box:** a hinged card box with two snap clips and a card insert that holds the deck
   ([`cases/clip_box`](cases/clip_box), designed by kielnia). Each example prints all of it: lid, base, 2 clips,
@@ -56,7 +60,7 @@ the hinge, the clips and the card insert work exactly as designed.
 
 ## The examples
 
-All six use the clip box, and all the artwork is original and **public domain (CC0)**. Each has a ready-to-print
+All eight use the clip box, and all the artwork is original and **public domain (CC0)**. Each has a ready-to-print
 project: lid, base, both clips, card insert and the lid tile on one plate, colours assigned to AMS slots 1-4. For
 art on the bottom as well, use `<name>_box_both_project.3mf` from the same folder, which adds a second tile under
 the base.
@@ -69,6 +73,8 @@ the base.
 | <img src="examples/output/previews/king_card_case_top.png" width="220"> | **King face card**: a double-ended court card with corner indices | stencil, `--thicken 0.2` for the robe pattern | 1 black box · 2 red plate · 3 white art · 4 gold crowns | [`king_card_box_project.3mf`](examples/output/king_card_box_project.3mf) |
 | <img src="examples/output/previews/controller_case_top.png" width="220"> | **Game controller**: 16 x 11 pixel art with raised "PLAY" | pixel blocks + lettering overlay | 1 teal box and background · 2 charcoal · 3 white · 4 red | [`controller_box_project.3mf`](examples/output/controller_box_project.3mf) |
 | <img src="examples/output/previews/blockquest_case_top.png" width="220"> | **BLOCKQUEST**: an original block monster with raised "BLOCKQUEST CARDS", on a box textured all over | pixel blocks + lettering overlay, box from `relief` | 1 red box and background · 2 black · 3 yellow eyes · 4 white fangs | [`blockquest_box_project.3mf`](examples/output/blockquest_box_project.3mf) |
+| <img src="examples/output/previews/dos_case_top.png" width="220"> | **DOS**: logo for a made-up card game, a fan of "2" cards and DOS punched out of a starburst | stencil drawn at panel size (`--no-crop`), starburst accent | 1 yellow box · 2 blue plate · 3 white art · 4 orange starburst | [`dos_box_project.3mf`](examples/output/dos_box_project.3mf) |
+| <img src="examples/output/previews/hopscotch_bo_case_top.png" width="220"> | **HOPSCOTCH-BO**: logo for a made-up card game, a chalk hopscotch court and a hopping stick figure | stencil drawn at panel size (`--no-crop`), chalk title accent | 1 teal box · 2 asphalt plate · 3 white chalk · 4 pink title and stone | [`hopscotch_bo_box_project.3mf`](examples/output/hopscotch_bo_box_project.3mf) |
 
 Each example also has its tile on its own (`examples/output/<name>/<name>.3mf` plus one STL per colour), top,
 bottom and top-down previews, and an 8-second turntable video in `examples/output/previews/`.
@@ -76,15 +82,15 @@ bottom and top-down previews, and an 8-second turntable video in `examples/outpu
 **Built-in versions:** `<name>_box_builtin_project.3mf` has no tile. The design is the lid's first 0.6 mm, so it
 prints with the lid, flush and flat, with nothing to glue:
 
-<p align="center"><img src="examples/output/builtin_sheet.png" width="100%" alt="the six examples with the design built into the lid"></p>
+<p align="center"><img src="examples/output/builtin_sheet.png" width="100%" alt="the eight examples with the design built into the lid"></p>
 
 <details>
 <summary>The source images and accent masks (examples/images)</summary>
 
-| Action figure | Basketball | GSP | King | Controller | BLOCKQUEST |
-|---|---|---|---|---|---|
-| <img src="examples/images/action_figure_stencil.jpg" width="130"> | <img src="examples/images/basketball_player_stencil.jpg" width="130"> | <img src="examples/images/gsp_dog_stencil.jpg" width="130"> | <img src="examples/images/king_card_stencil.jpg" width="130"> | <img src="examples/images/controller_16x11_preview.png" width="130"> | <img src="examples/images/blockquest_16x11_preview.png" width="130"> |
-| <img src="examples/images/action_figure_accent.png" width="130"> | <img src="examples/images/basketball_player_accent.png" width="130"> | <img src="examples/images/gsp_dog_accent.png" width="130"> | <img src="examples/images/king_card_accent.png" width="130"> | <img src="examples/images/play_overlay.png" width="130"> | <img src="examples/images/blockquest_overlay.png" width="130"> |
+| Action figure | Basketball | GSP | King | Controller | BLOCKQUEST | DOS | HOPSCOTCH-BO |
+|---|---|---|---|---|---|---|---|
+| <img src="examples/images/action_figure_stencil.jpg" width="130"> | <img src="examples/images/basketball_player_stencil.jpg" width="130"> | <img src="examples/images/gsp_dog_stencil.jpg" width="130"> | <img src="examples/images/king_card_stencil.jpg" width="130"> | <img src="examples/images/controller_16x11_preview.png" width="130"> | <img src="examples/images/blockquest_16x11_preview.png" width="130"> | <img src="examples/images/dos_stencil.png" width="130"> | <img src="examples/images/hopscotch_bo_stencil.png" width="130"> |
+| <img src="examples/images/action_figure_accent.png" width="130"> | <img src="examples/images/basketball_player_accent.png" width="130"> | <img src="examples/images/gsp_dog_accent.png" width="130"> | <img src="examples/images/king_card_accent.png" width="130"> | <img src="examples/images/play_overlay.png" width="130"> | <img src="examples/images/blockquest_overlay.png" width="130"> | <img src="examples/images/dos_accent.png" width="130"> | <img src="examples/images/hopscotch_bo_accent.png" width="130"> |
 
 Second row: the accent masks (white = 4th colour) and the lettering overlays.
 
@@ -160,7 +166,7 @@ Rebuild every example (about 3 minutes on 20 cores): `PY=.venv/bin/python exampl
 
 ## How it works
 
-<p align="center"><img src="examples/output/cases_sheet.png" width="90%" alt="all six boxes"></p>
+<p align="center"><img src="examples/output/cases_sheet.png" width="90%" alt="all eight boxes"></p>
 
 ```
    accent / raised art       ▄▄ ▄▄▄   ▄ ▄▄     <- 0.8 mm (stencil) to 2.6 mm (blocks), no supports

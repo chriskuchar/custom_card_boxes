@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the six example tiles for the hinged clip box, a ready-to-slice project 3MF for each, and previews.
+# Builds the eight example tiles for the hinged clip box, a ready-to-slice project 3MF for each, and previews.
 #   PY=/path/to/python examples/build_all.sh        (default: python3)
 #   VIDEO=0 examples/build_all.sh                   (skip the MP4s)
 set -euo pipefail
@@ -10,7 +10,7 @@ OUT=examples/output
 IMG=examples/images
 CASE=cases/clip_box
 CT="$PY -m cardtile"
-EXAMPLES="action_figure basketball gsp_dog king_card controller blockquest"
+EXAMPLES="action_figure basketball gsp_dog king_card controller blockquest dos hopscotch_bo"
 mkdir -p "$OUT"
 
 $PY examples/make_example_images.py
@@ -32,6 +32,14 @@ $CT stencil $IMG/king_card_stencil.jpg         -o $OUT/king_card     --name king
     --rotate 90 --plate-colour "#b71c1c" --art-colour "#f5f5f5" --thicken 0.2 \
     --accent $IMG/king_card_accent.png --accent-colour "#ffc107"
 
+# logos for two made-up card games, drawn at the panel's size, so no crop or rotation
+$CT stencil $IMG/dos_stencil.png          -o $OUT/dos          --name dos          --panel $CASE/case.json \
+    --no-crop --mode stretch --margin 0 --plate-colour "#0d47a1" --art-colour "#fafafa" \
+    --accent $IMG/dos_accent.png --accent-colour "#ff6d00"
+$CT stencil $IMG/hopscotch_bo_stencil.png -o $OUT/hopscotch_bo --name hopscotch_bo --panel $CASE/case.json \
+    --no-crop --mode stretch --margin 0 --plate-colour "#37474f" --art-colour "#fafafa" \
+    --accent $IMG/hopscotch_bo_accent.png --accent-colour "#f06292"
+
 # pixel art: background colour on slot 1 (the box prints in it too), "PLAY" lettering raised on top
 $CT pixel $IMG/controller_16x11.png -o $OUT/controller --name controller --panel $CASE/case.json \
     --slot "#00897b=1" --slot "#37474f=2" --slot "#fafafa=3" --slot "#e53935=4" \
@@ -51,7 +59,8 @@ $CT relief -o $OUT/relief --case $CASE --case-slot 1 --case-colour "#e53935"
 #    <name>_box_builtin_project.3mf has no tile: the design is the first 0.6 mm of the face-down lid, flush and
 #    printed in one piece (the raised relief becomes flat).
 declare -A CASE_COLOUR=([action_figure]="#90a4ae" [basketball]="#1565c0" [gsp_dog]="#d7ccc8" \
-                        [king_card]="#212121" [controller]="#00897b" [blockquest]="#e53935")
+                        [king_card]="#212121" [controller]="#00897b" [blockquest]="#e53935" \
+                        [dos]="#ffd600" [hopscotch_bo]="#26a69a")
 box() { [ "$1" = blockquest ] && echo $OUT/relief || echo $CASE; }
 for t in $EXAMPLES; do
   $CT project -o $OUT/${t}_box_project.3mf      --case $(box $t) --case-slot 1 --art $OUT/$t --on top
