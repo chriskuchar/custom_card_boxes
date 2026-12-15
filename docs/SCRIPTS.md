@@ -13,8 +13,7 @@ own.
 
 ## The clip box (`cases/clip_box`)
 
-The box every example uses: a hinged box with two snap clips and a card insert, by kielnia
-([MakerWorld](https://makerworld.com/en/models/3747538-uno-card-game-storage-box)). There's nothing to generate;
+There's nothing to generate;
 pass the folder wherever a case goes:
 
 ```bash

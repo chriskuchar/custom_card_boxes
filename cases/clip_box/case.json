@@ -1,8 +1,7 @@
 {
   "kind": "clip_box",
-  "name": "Hinged card box with clips and card insert (UNO size)",
-  "source": "https://makerworld.com/en/models/3747538-uno-card-game-storage-box",
-  "designer": "kielnia",
+  "name": "Hinged card box with clips and card insert (UNO or face card size)",
+  "designer": "mike jones",
   "parts": {
     "lid": "lid.stl",
     "base": "base.stl",

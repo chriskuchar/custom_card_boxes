@@ -3,9 +3,6 @@
 The case used by every example: a hinged box with two snap clips at the front and a card insert (a "sheath"
 with four corner guides and a finger hole) that holds a full UNO deck.
 
-Designed by **kielnia**: [UNO Card Game Storage Box on MakerWorld](https://makerworld.com/en/models/3747538-uno-card-game-storage-box).
-The STLs here are the designer's files, unmodified. If you print it, please boost or rate the original.
-
 | File | What | Print |
 |---|---|---|
 | `lid.stl` | lid with hinge knuckles and clip catches | face down, no supports |
